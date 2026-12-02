@@ -13,7 +13,7 @@ jobs:
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-      MODAL_TRIGGER_URL: ${{ secrets.MODAL_TRIGGER_URL }}
+      MODAL_TRIGGER_URL: ${{ secrets.MODAL_TRIGGER_URL || 'https://cafinated--fitcheck-api-web.us-east.modal.run/trigger' }}
       FITCHECK_API_TOKEN: ${{ secrets.FITCHECK_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4

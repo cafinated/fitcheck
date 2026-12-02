@@ -1,0 +1,9 @@
+name: Tag now
+on: workflow_dispatch
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - run: >
+          curl -sf -X POST "${{ secrets.MODAL_TRIGGER_URL || 'https://cafinated--fitcheck-api-web.us-east.modal.run/trigger' }}"
+          -H "Authorization: Bearer ${{ secrets.FITCHECK_API_TOKEN }}"
