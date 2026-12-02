@@ -50,7 +50,7 @@ def make_loader(client=None) -> instaloader.Instaloader:
             f.write(base64.b64decode(blob))
         L.load_session_from_file(user, path)
         try:
-            if L.test_login() == user:
+            if L.test_login():
                 log.info("Logged in to Instagram with %s.", label)
                 return L
         except Exception as e:  # noqa: BLE001
