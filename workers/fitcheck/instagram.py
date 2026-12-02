@@ -125,6 +125,11 @@ def iter_posts(handle: str, limit: int, known: set[str], client=None) -> Iterato
         profile = _profile(L, handle)
     except ix.ProfileNotExistsException:
         raise
+    except ix.TooManyRequestsException as e:
+        # The profile lookup endpoint is throttled on its own; the feed endpoint often still works.
+        log.info("Profile lookup throttled (%s); reading the feed by username instead.", e)
+        yield from _iter_feed(L, handle, limit, known)
+        return
     except (ix.LoginRequiredException, ix.ConnectionException, ix.QueryReturnedBadRequestException,
             ix.TooManyRequestsException, ix.AbortDownloadException) as e:
         raise Blocked(str(e)) from e
@@ -181,6 +186,75 @@ def _profile(L: instaloader.Instaloader, handle: str) -> instaloader.Profile:
             # The page lookup below only redirects to login, which would read as a ban.
             raise ix.TooManyRequestsException("429 Too Many Requests on every profile lookup")
     return instaloader.Profile.from_username(L.context, handle)
+
+
+def _iter_feed(L: instaloader.Instaloader, handle: str, limit: int, known: set[str]) -> Iterator[ScrapedPost]:
+    """Read posts from the phone app's feed-by-username endpoint, which skips the profile lookup."""
+    seen, max_id = 0, None
+    try:
+        while seen < limit:
+            params = {"count": 12}
+            if max_id:
+                params["max_id"] = max_id
+            data = L.context.get_iphone_json(f"api/v1/feed/user/{handle}/username/", params)
+            items = data.get("items") or []
+            if not items:
+                if seen == 0 and (data.get("user") or {}).get("is_private"):
+                    raise ValueError(f"@{handle} is private")
+                break
+            for item in items:
+                if seen >= limit:
+                    return
+                seen += 1
+                if item.get("code") in known:
+                    log.info("Reached already-saved post %s, stopping.", item.get("code"))
+                    return
+                yield _convert_item(item)
+                time.sleep(random.uniform(3, 8))
+            if not data.get("more_available"):
+                break
+            max_id = data.get("next_max_id")
+            time.sleep(random.uniform(4, 9))
+    except (ix.LoginRequiredException, ix.QueryReturnedBadRequestException, ix.TooManyRequestsException,
+            ix.AbortDownloadException) as e:
+        raise Blocked(str(e)) from e
+    except ix.ConnectionException as e:
+        if any(code in str(e) for code in ("401", "403", "429", "checkpoint", "challenge")):
+            raise Blocked(str(e)) from e
+        raise
+
+
+def _best(versions: list | None) -> str | None:
+    return max(versions, key=lambda v: v.get("width", 0) * v.get("height", 0)).get("url") if versions else None
+
+
+def _convert_item(item: dict) -> ScrapedPost:
+    """Same as _convert, for a raw item from the phone app API."""
+    from datetime import datetime, timezone
+    import re
+    nodes = item.get("carousel_media") or [item]
+    media: list[ScrapedMedia] = []
+    for n in nodes:
+        try:
+            vid = _best(n.get("video_versions")) if n.get("media_type") == 2 else None
+            img = _best((n.get("image_versions2") or {}).get("candidates"))
+            if vid:
+                media.extend(pick_frames(vid))
+            elif img:
+                media.append(ScrapedMedia(image=fetch_image(img)))
+        except Exception as e:  # noqa: BLE001
+            log.warning("Skipping media in %s: %s", item.get("code"), e)
+    caption = (item.get("caption") or {}).get("text")
+    return ScrapedPost(
+        platform_post_id=item["code"],
+        url=f"https://www.instagram.com/p/{item['code']}/",
+        caption=caption,
+        hashtags=[h.lower() for h in re.findall(r"#(\w+)", caption or "")],
+        posted_at=datetime.fromtimestamp(item["taken_at"], timezone.utc) if item.get("taken_at") else None,
+        like_count=item.get("like_count"),
+        is_video=item.get("media_type") == 2,
+        media=media,
+    )
 
 
 def _convert(post: instaloader.Post) -> ScrapedPost:
