@@ -55,4 +55,4 @@ neckline and length. The whole look gets occasion (including Indian festivals an
 vibe, palette, accessories (jhumkas, maang tikka...) and menswear/womenswear. Hashtags, captions and the post
 date add evidence. For videos, the scraper keeps the sharpest distinct frames and the tagger keeps the best 3.
 To add or rename tags, edit `vocab/vocab.json` and push: the tags sync and the tagger redeploys. Run the deploy
-workflow with "Re-tag every image" to apply new tags to old photos.
+workflow with "Re-tag every image" to apply new tags to old photos. 
