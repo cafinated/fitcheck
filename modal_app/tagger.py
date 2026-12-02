@@ -3,7 +3,7 @@
 Deploy:   modal deploy modal_app/tagger.py
 Secrets:  a Modal secret named "fitcheck" with SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, FITCHECK_API_TOKEN
 
-Pipeline per image (GPU):
+Pipeline per image (runs on CPU; Modal needs a card on file for GPUs):
   1. outfit filter (FashionCLIP zero-shot + amount of clothing pixels)
   2. garment segmentation (segformer_b2_clothes)
   3. per garment: color from pixels (k-means in LAB), and FashionCLIP zero-shot for
@@ -128,7 +128,7 @@ class Vocab:
         return self.colors[int(np.argmin(d))]["name"]
 
 
-@app.cls(gpu="T4", secrets=[secret], timeout=3600, scaledown_window=60)
+@app.cls(cpu=4.0, memory=8192, secrets=[secret], timeout=6 * 3600, scaledown_window=60)
 class Tagger:
     @modal.enter()
     def load(self):
