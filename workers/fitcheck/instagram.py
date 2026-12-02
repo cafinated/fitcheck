@@ -105,11 +105,11 @@ def _cache(L, user, path, client) -> None:
 def iter_posts(handle: str, limit: int, known: set[str], client=None) -> Iterator[ScrapedPost]:
     L = make_loader(client)
     try:
-        profile = instaloader.Profile.from_username(L.context, handle)
+        profile = _profile(L, handle)
     except ix.ProfileNotExistsException:
         raise
     except (ix.LoginRequiredException, ix.ConnectionException, ix.QueryReturnedBadRequestException,
-            ix.TooManyRequestsException) as e:
+            ix.TooManyRequestsException, ix.AbortDownloadException) as e:
         raise Blocked(str(e)) from e
     if profile.is_private:
         raise ValueError(f"@{handle} is private")
@@ -126,12 +126,33 @@ def iter_posts(handle: str, limit: int, known: set[str], client=None) -> Iterato
                 break
             yield _convert(post)
             time.sleep(random.uniform(3, 8))
-    except (ix.LoginRequiredException, ix.QueryReturnedBadRequestException, ix.TooManyRequestsException) as e:
+    except (ix.LoginRequiredException, ix.QueryReturnedBadRequestException, ix.TooManyRequestsException,
+            ix.AbortDownloadException) as e:
         raise Blocked(str(e)) from e
     except ix.ConnectionException as e:
         if any(code in str(e) for code in ("401", "403", "429", "checkpoint", "challenge")):
             raise Blocked(str(e)) from e
         raise
+
+
+def _profile(L: instaloader.Instaloader, handle: str) -> instaloader.Profile:
+    """Look up a profile through the logged-in API.
+
+    Instaloader's default lookup loads the profile web page without the login,
+    which Instagram redirects to its login page for cloud servers.
+    """
+    if L.context.is_logged_in:
+        try:
+            data = L.context.get_iphone_json(f"api/v1/users/web_profile_info/?username={handle}", {})
+            user = (data.get("data") or {}).get("user")
+            if user:
+                return instaloader.Profile(L.context, user)
+            raise ix.ProfileNotExistsException(f"@{handle} not found")
+        except ix.ProfileNotExistsException:
+            raise
+        except Exception as e:  # noqa: BLE001
+            log.info("Logged-in profile lookup failed (%s); trying the default lookup.", e)
+    return instaloader.Profile.from_username(L.context, handle)
 
 
 def _convert(post: instaloader.Post) -> ScrapedPost:
@@ -161,5 +182,5 @@ def _convert(post: instaloader.Post) -> ScrapedPost:
 
 def profile_meta(handle: str, client=None) -> dict:
     L = make_loader(client)
-    p = instaloader.Profile.from_username(L.context, handle)
+    p = _profile(L, handle)
     return {"display_name": p.full_name or handle, "avatar_url": p.profile_pic_url}
