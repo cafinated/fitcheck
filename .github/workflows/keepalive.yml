@@ -1,0 +1,13 @@
+name: Keep Supabase awake
+on:
+  schedule:
+    - cron: "0 6 * * 1,4"   # free projects pause after a week idle
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - run: >
+          curl -sf "${{ secrets.SUPABASE_URL }}/rest/v1/tags?select=id&limit=1"
+          -H "apikey: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}"
+          -H "Authorization: Bearer ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}" > /dev/null

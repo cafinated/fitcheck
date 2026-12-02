@@ -1,0 +1,8 @@
+supabase==2.*
+instaloader==4.*
+gallery-dl
+playwright==1.*
+pillow
+imagehash
+numpy
+requests

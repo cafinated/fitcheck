@@ -1,0 +1,25 @@
+name: Scrape Pinterest
+on:
+  schedule:
+    - cron: "47 */2 * * *"
+  workflow_dispatch:
+concurrency:
+  group: pinterest
+  cancel-in-progress: false
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      MODAL_TRIGGER_URL: ${{ secrets.MODAL_TRIGGER_URL }}
+      FITCHECK_API_TOKEN: ${{ secrets.FITCHECK_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: workers/requirements.txt }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: pip install -r workers/requirements.txt
+      - run: python -m fitcheck.run_scrape --platform pinterest --max-jobs 5
+        working-directory: workers

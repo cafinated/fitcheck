@@ -1,0 +1,27 @@
+name: Seed tags and influencers
+on:
+  workflow_dispatch:
+    inputs:
+      seed_influencers:
+        description: "Also queue everyone in seed/influencers.csv"
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths: ["vocab/vocab.json"]
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install "supabase==2.*" imagehash pillow requests
+      - run: python -m fitcheck.sync_vocab
+        working-directory: workers
+      - if: ${{ github.event_name == 'workflow_dispatch' && inputs.seed_influencers }}
+        run: python -m fitcheck.seed seed/influencers.csv
+        working-directory: workers

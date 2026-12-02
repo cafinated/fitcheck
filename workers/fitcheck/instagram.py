@@ -1,0 +1,139 @@
+"""Instagram via Instaloader, logged in with a throwaway account's saved session.
+
+Secrets (GitHub Actions):
+  IG_USERNAME      the burner account's username
+  IG_SESSION_B64   base64 of the session file created with `instaloader --login`
+Without them it runs logged out, which only works for a handful of posts.
+"""
+from __future__ import annotations
+
+import base64
+import os
+import random
+import tempfile
+import time
+from typing import Iterator
+
+import instaloader
+from instaloader import exceptions as ix
+
+from .common import ScrapedMedia, ScrapedPost, fetch_image, get_setting, log, put_setting
+from .frames import pick_frames
+
+
+class Blocked(Exception):
+    """Instagram challenged or rate-limited us; switch to the backup route."""
+
+
+def make_loader(client=None) -> instaloader.Instaloader:
+    """Log in, preferring a saved session so we don't log in on every run.
+
+    Order: session cached in Supabase settings -> IG_SESSION_B64 secret ->
+    IG_USERNAME + IG_PASSWORD (then cache the new session) -> logged out.
+    """
+    L = instaloader.Instaloader(
+        download_pictures=False, download_videos=False, download_video_thumbnails=False,
+        download_geotags=False, download_comments=False, save_metadata=False, compress_json=False,
+        quiet=True, max_connection_attempts=2, request_timeout=60,
+    )
+    user = os.environ.get("IG_USERNAME")
+    if not user:
+        log.warning("No IG_USERNAME secret; running logged out (expect very few posts).")
+        return L
+    path = os.path.join(tempfile.gettempdir(), f"session-{user}")
+    cached = get_setting(client, "ig_session") if client else None
+    for label, blob in (("cached session", (cached or {}).get("b64") if (cached or {}).get("user") == user else None),
+                        ("IG_SESSION_B64", os.environ.get("IG_SESSION_B64"))):
+        if not blob:
+            continue
+        with open(path, "wb") as f:
+            f.write(base64.b64decode(blob))
+        L.load_session_from_file(user, path)
+        try:
+            if L.test_login() == user:
+                log.info("Logged in to Instagram with %s.", label)
+                return L
+        except Exception as e:  # noqa: BLE001
+            log.info("%s did not work: %s", label, e)
+        L.context._session.cookies.clear()  # noqa: SLF001 - reset before trying the next way
+    password = os.environ.get("IG_PASSWORD")
+    if not password:
+        raise Blocked("No working session and no IG_PASSWORD secret")
+    try:
+        L.login(user, password)
+    except ix.TwoFactorAuthRequiredException as e:
+        raise Blocked("The throwaway account has two-factor login on. Turn it off, or add IG_SESSION_B64 (see README).") from e
+    except (ix.BadCredentialsException, ix.InvalidArgumentException) as e:
+        raise ValueError(f"Instagram rejected the throwaway login: {e}") from e
+    except (ix.LoginException, ix.ConnectionException) as e:
+        raise Blocked(f"Instagram asked for a security check on login ({e}). Open the throwaway account in the "
+                      "Instagram app, approve the login, then re-run. Or add IG_SESSION_B64 (see README).") from e
+    L.save_session_to_file(path)
+    if client:
+        with open(path, "rb") as f:
+            put_setting(client, "ig_session", {"user": user, "b64": base64.b64encode(f.read()).decode()})
+    log.info("Logged in to Instagram with username and password; session cached for next runs.")
+    return L
+
+
+def iter_posts(handle: str, limit: int, known: set[str], client=None) -> Iterator[ScrapedPost]:
+    L = make_loader(client)
+    try:
+        profile = instaloader.Profile.from_username(L.context, handle)
+    except ix.ProfileNotExistsException:
+        raise
+    except (ix.LoginRequiredException, ix.ConnectionException, ix.QueryReturnedBadRequestException,
+            ix.TooManyRequestsException) as e:
+        raise Blocked(str(e)) from e
+    if profile.is_private:
+        raise ValueError(f"@{handle} is private")
+
+    seen = 0
+    try:
+        for post in profile.get_posts():
+            if seen >= limit:
+                break
+            seen += 1
+            if post.shortcode in known:
+                # --fast-update behaviour: stop at the first post we already have.
+                log.info("Reached already-saved post %s, stopping.", post.shortcode)
+                break
+            yield _convert(post)
+            time.sleep(random.uniform(3, 8))
+    except (ix.LoginRequiredException, ix.QueryReturnedBadRequestException, ix.TooManyRequestsException) as e:
+        raise Blocked(str(e)) from e
+    except ix.ConnectionException as e:
+        if any(code in str(e) for code in ("401", "403", "429", "checkpoint", "challenge")):
+            raise Blocked(str(e)) from e
+        raise
+
+
+def _convert(post: instaloader.Post) -> ScrapedPost:
+    media: list[ScrapedMedia] = []
+    nodes = list(post.get_sidecar_nodes()) if post.typename == "GraphSidecar" else None
+    items = ([(n.is_video, n.display_url, n.video_url) for n in nodes] if nodes
+             else [(post.is_video, post.url, post.video_url if post.is_video else None)])
+    for is_video, img_url, vid_url in items:
+        try:
+            if is_video and vid_url:
+                media.extend(pick_frames(vid_url))
+            elif img_url:
+                media.append(ScrapedMedia(image=fetch_image(img_url)))
+        except Exception as e:  # noqa: BLE001 - one bad item shouldn't drop the post
+            log.warning("Skipping media in %s: %s", post.shortcode, e)
+    return ScrapedPost(
+        platform_post_id=post.shortcode,
+        url=f"https://www.instagram.com/p/{post.shortcode}/",
+        caption=post.caption,
+        hashtags=list(post.caption_hashtags or []),
+        posted_at=post.date_utc.replace(tzinfo=__import__("datetime").timezone.utc),
+        like_count=post.likes,
+        is_video=post.is_video,
+        media=media,
+    )
+
+
+def profile_meta(handle: str, client=None) -> dict:
+    L = make_loader(client)
+    p = instaloader.Profile.from_username(L.context, handle)
+    return {"display_name": p.full_name or handle, "avatar_url": p.profile_pic_url}

@@ -1,0 +1,2234 @@
+{
+ "_doc": "Single source of truth for every tag. 'seg' lists which segmentation regions a garment type can come from (upper, skirt, pants, dress, shoes, bag, hat, scarf, belt, sunglasses). Prompts are built from templates in the tagger unless 'prompt' is given. 'hashtags' and 'dates' (MM-DD windows, inclusive) add evidence for occasions.",
+ "garment_types": [
+  {
+   "name": "t-shirt",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "tee",
+    "tshirt",
+    "t shirt"
+   ]
+  },
+  {
+   "name": "graphic tee",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "printed tee",
+    "band tee"
+   ]
+  },
+  {
+   "name": "polo shirt",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "polo"
+   ]
+  },
+  {
+   "name": "tank top",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "tank",
+    "vest top"
+   ]
+  },
+  {
+   "name": "camisole",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "cami",
+    "spaghetti top"
+   ]
+  },
+  {
+   "name": "crop top",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "cropped top"
+   ]
+  },
+  {
+   "name": "tube top",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "bandeau"
+   ]
+  },
+  {
+   "name": "halter top",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "corset top",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "corset",
+    "bustier"
+   ]
+  },
+  {
+   "name": "bodysuit",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "blouse",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "button-down shirt",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "button up",
+    "formal shirt"
+   ]
+  },
+  {
+   "name": "oversized shirt",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "boyfriend shirt"
+   ]
+  },
+  {
+   "name": "linen shirt",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "denim shirt",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "chambray shirt"
+   ]
+  },
+  {
+   "name": "turtleneck",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "polo neck",
+    "high neck"
+   ]
+  },
+  {
+   "name": "sweater",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "jumper",
+    "pullover",
+    "knitwear"
+   ]
+  },
+  {
+   "name": "sweater vest",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "knit vest"
+   ]
+  },
+  {
+   "name": "cardigan",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "hoodie",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "hooded sweatshirt"
+   ]
+  },
+  {
+   "name": "sweatshirt",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "crewneck sweatshirt"
+   ]
+  },
+  {
+   "name": "jersey",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "football jersey",
+    "sports jersey",
+    "blokecore"
+   ]
+  },
+  {
+   "name": "saree blouse",
+   "category": "top",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "choli",
+    "lehenga blouse"
+   ]
+  },
+  {
+   "name": "blazer",
+   "category": "outerwear",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "suit jacket"
+   ]
+  },
+  {
+   "name": "denim jacket",
+   "category": "outerwear",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "jean jacket",
+    "trucker jacket"
+   ]
+  },
+  {
+   "name": "leather jacket",
+   "category": "outerwear",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "biker jacket",
+    "moto jacket"
+   ]
+  },
+  {
+   "name": "bomber jacket",
+   "category": "outerwear",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "bomber",
+    "varsity jacket"
+   ]
+  },
+  {
+   "name": "puffer jacket",
+   "category": "outerwear",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "puffer",
+    "down jacket"
+   ]
+  },
+  {
+   "name": "shacket",
+   "category": "outerwear",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "overshirt",
+    "shirt jacket"
+   ]
+  },
+  {
+   "name": "trench coat",
+   "category": "outerwear",
+   "seg": [
+    "upper",
+    "dress"
+   ],
+   "synonyms": [
+    "trench"
+   ]
+  },
+  {
+   "name": "overcoat",
+   "category": "outerwear",
+   "seg": [
+    "upper",
+    "dress"
+   ],
+   "synonyms": [
+    "wool coat",
+    "long coat"
+   ]
+  },
+  {
+   "name": "windbreaker",
+   "category": "outerwear",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "track jacket"
+   ]
+  },
+  {
+   "name": "shrug",
+   "category": "outerwear",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "bolero"
+   ]
+  },
+  {
+   "name": "nehru jacket",
+   "category": "outerwear",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "modi jacket",
+    "waistcoat",
+    "bandi"
+   ]
+  },
+  {
+   "name": "bandhgala",
+   "category": "outerwear",
+   "seg": [
+    "upper"
+   ],
+   "synonyms": [
+    "jodhpuri",
+    "bandh gala"
+   ]
+  },
+  {
+   "name": "skinny jeans",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "straight-leg jeans",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "straight jeans"
+   ]
+  },
+  {
+   "name": "wide-leg jeans",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "baggy jeans",
+    "loose jeans"
+   ]
+  },
+  {
+   "name": "flared jeans",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "bootcut jeans",
+    "flares"
+   ]
+  },
+  {
+   "name": "mom jeans",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "tailored trousers",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "formal pants",
+    "slacks"
+   ]
+  },
+  {
+   "name": "wide-leg trousers",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "palazzo pants",
+    "wide leg pants"
+   ]
+  },
+  {
+   "name": "cargo pants",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "cargos"
+   ]
+  },
+  {
+   "name": "chinos",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "khakis"
+   ]
+  },
+  {
+   "name": "joggers",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "sweatpants",
+    "track pants",
+    "trackpants"
+   ]
+  },
+  {
+   "name": "leggings",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "tights"
+   ]
+  },
+  {
+   "name": "shorts",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "denim shorts",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "jorts",
+    "jean shorts"
+   ]
+  },
+  {
+   "name": "bermuda shorts",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "long shorts"
+   ]
+  },
+  {
+   "name": "biker shorts",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "cycling shorts"
+   ]
+  },
+  {
+   "name": "mini skirt",
+   "category": "bottom",
+   "seg": [
+    "skirt"
+   ],
+   "synonyms": [
+    "miniskirt"
+   ]
+  },
+  {
+   "name": "midi skirt",
+   "category": "bottom",
+   "seg": [
+    "skirt"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "maxi skirt",
+   "category": "bottom",
+   "seg": [
+    "skirt"
+   ],
+   "synonyms": [
+    "long skirt"
+   ]
+  },
+  {
+   "name": "pleated skirt",
+   "category": "bottom",
+   "seg": [
+    "skirt"
+   ],
+   "synonyms": [
+    "tennis skirt"
+   ]
+  },
+  {
+   "name": "pencil skirt",
+   "category": "bottom",
+   "seg": [
+    "skirt"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "denim skirt",
+   "category": "bottom",
+   "seg": [
+    "skirt"
+   ],
+   "synonyms": [
+    "jean skirt"
+   ]
+  },
+  {
+   "name": "slip skirt",
+   "category": "bottom",
+   "seg": [
+    "skirt"
+   ],
+   "synonyms": [
+    "satin skirt"
+   ]
+  },
+  {
+   "name": "salwar",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "patiala",
+    "patiala salwar"
+   ]
+  },
+  {
+   "name": "churidar",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "palazzo",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "palazzos"
+   ]
+  },
+  {
+   "name": "sharara",
+   "category": "bottom",
+   "seg": [
+    "pants",
+    "skirt"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "gharara",
+   "category": "bottom",
+   "seg": [
+    "pants",
+    "skirt"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "dhoti pants",
+   "category": "bottom",
+   "seg": [
+    "pants"
+   ],
+   "synonyms": [
+    "dhoti",
+    "dhoti salwar"
+   ]
+  },
+  {
+   "name": "lehenga skirt",
+   "category": "bottom",
+   "seg": [
+    "skirt",
+    "dress"
+   ],
+   "synonyms": [
+    "lehenga",
+    "ghagra",
+    "chaniya choli"
+   ]
+  },
+  {
+   "name": "mini dress",
+   "category": "dress",
+   "seg": [
+    "dress"
+   ],
+   "synonyms": [
+    "short dress"
+   ]
+  },
+  {
+   "name": "midi dress",
+   "category": "dress",
+   "seg": [
+    "dress"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "maxi dress",
+   "category": "dress",
+   "seg": [
+    "dress"
+   ],
+   "synonyms": [
+    "long dress",
+    "gown"
+   ]
+  },
+  {
+   "name": "slip dress",
+   "category": "dress",
+   "seg": [
+    "dress"
+   ],
+   "synonyms": [
+    "satin dress"
+   ]
+  },
+  {
+   "name": "bodycon dress",
+   "category": "dress",
+   "seg": [
+    "dress"
+   ],
+   "synonyms": [
+    "fitted dress"
+   ]
+  },
+  {
+   "name": "wrap dress",
+   "category": "dress",
+   "seg": [
+    "dress"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "shirt dress",
+   "category": "dress",
+   "seg": [
+    "dress"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "sundress",
+   "category": "dress",
+   "seg": [
+    "dress"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "evening gown",
+   "category": "dress",
+   "seg": [
+    "dress"
+   ],
+   "synonyms": [
+    "ball gown",
+    "red carpet gown"
+   ]
+  },
+  {
+   "name": "jumpsuit",
+   "category": "dress",
+   "seg": [
+    "dress",
+    "pants"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "playsuit",
+   "category": "dress",
+   "seg": [
+    "dress"
+   ],
+   "synonyms": [
+    "romper"
+   ]
+  },
+  {
+   "name": "saree",
+   "category": "indian",
+   "seg": [
+    "dress",
+    "upper",
+    "skirt"
+   ],
+   "synonyms": [
+    "sari"
+   ]
+  },
+  {
+   "name": "kurta",
+   "category": "indian",
+   "seg": [
+    "upper",
+    "dress"
+   ],
+   "synonyms": [
+    "kurta set"
+   ]
+  },
+  {
+   "name": "kurti",
+   "category": "indian",
+   "seg": [
+    "upper",
+    "dress"
+   ],
+   "synonyms": [
+    "short kurta"
+   ]
+  },
+  {
+   "name": "anarkali",
+   "category": "indian",
+   "seg": [
+    "dress"
+   ],
+   "synonyms": [
+    "anarkali suit"
+   ]
+  },
+  {
+   "name": "salwar kameez",
+   "category": "indian",
+   "seg": [
+    "dress",
+    "upper"
+   ],
+   "synonyms": [
+    "suit",
+    "punjabi suit"
+   ]
+  },
+  {
+   "name": "sherwani",
+   "category": "indian",
+   "seg": [
+    "upper",
+    "dress"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "pathani suit",
+   "category": "indian",
+   "seg": [
+    "upper",
+    "dress"
+   ],
+   "synonyms": [
+    "pathani"
+   ]
+  },
+  {
+   "name": "kaftan",
+   "category": "indian",
+   "seg": [
+    "dress",
+    "upper"
+   ],
+   "synonyms": [
+    "caftan"
+   ]
+  },
+  {
+   "name": "dupatta",
+   "category": "indian",
+   "seg": [
+    "scarf",
+    "upper"
+   ],
+   "synonyms": [
+    "chunni",
+    "stole"
+   ]
+  },
+  {
+   "name": "sneakers",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": [
+    "trainers",
+    "kicks"
+   ]
+  },
+  {
+   "name": "chunky sneakers",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": [
+    "dad shoes"
+   ]
+  },
+  {
+   "name": "stiletto heels",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": [
+    "stilettos",
+    "pumps"
+   ]
+  },
+  {
+   "name": "block heels",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "kitten heels",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "platform shoes",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": [
+    "platforms"
+   ]
+  },
+  {
+   "name": "ankle boots",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": [
+    "chelsea boots",
+    "booties"
+   ]
+  },
+  {
+   "name": "knee-high boots",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": [
+    "tall boots"
+   ]
+  },
+  {
+   "name": "combat boots",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": [
+    "doc martens"
+   ]
+  },
+  {
+   "name": "cowboy boots",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": [
+    "western boots"
+   ]
+  },
+  {
+   "name": "loafers",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "ballet flats",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": [
+    "flats",
+    "mary janes"
+   ]
+  },
+  {
+   "name": "sandals",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "slides",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": [
+    "flip flops",
+    "chappals"
+   ]
+  },
+  {
+   "name": "mules",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "juttis",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": [
+    "mojari",
+    "jutti"
+   ]
+  },
+  {
+   "name": "kolhapuris",
+   "category": "shoes",
+   "seg": [
+    "shoes"
+   ],
+   "synonyms": [
+    "kolhapuri chappals"
+   ]
+  },
+  {
+   "name": "tote bag",
+   "category": "bag",
+   "seg": [
+    "bag"
+   ],
+   "synonyms": [
+    "tote"
+   ]
+  },
+  {
+   "name": "shoulder bag",
+   "category": "bag",
+   "seg": [
+    "bag"
+   ],
+   "synonyms": [
+    "baguette bag",
+    "handbag"
+   ]
+  },
+  {
+   "name": "crossbody bag",
+   "category": "bag",
+   "seg": [
+    "bag"
+   ],
+   "synonyms": [
+    "sling bag"
+   ]
+  },
+  {
+   "name": "clutch",
+   "category": "bag",
+   "seg": [
+    "bag"
+   ],
+   "synonyms": [
+    "evening bag"
+   ]
+  },
+  {
+   "name": "potli bag",
+   "category": "bag",
+   "seg": [
+    "bag"
+   ],
+   "synonyms": [
+    "potli"
+   ]
+  },
+  {
+   "name": "mini bag",
+   "category": "bag",
+   "seg": [
+    "bag"
+   ],
+   "synonyms": [
+    "micro bag"
+   ]
+  },
+  {
+   "name": "backpack",
+   "category": "bag",
+   "seg": [
+    "bag"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "baseball cap",
+   "category": "hat",
+   "seg": [
+    "hat"
+   ],
+   "synonyms": [
+    "cap"
+   ]
+  },
+  {
+   "name": "beanie",
+   "category": "hat",
+   "seg": [
+    "hat"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "bucket hat",
+   "category": "hat",
+   "seg": [
+    "hat"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "wide-brim hat",
+   "category": "hat",
+   "seg": [
+    "hat"
+   ],
+   "synonyms": [
+    "fedora",
+    "sun hat"
+   ]
+  },
+  {
+   "name": "turban",
+   "category": "hat",
+   "seg": [
+    "hat"
+   ],
+   "synonyms": [
+    "safa",
+    "pagdi"
+   ]
+  },
+  {
+   "name": "scarf",
+   "category": "accessory",
+   "seg": [
+    "scarf"
+   ],
+   "synonyms": [
+    "muffler"
+   ]
+  },
+  {
+   "name": "belt",
+   "category": "accessory",
+   "seg": [
+    "belt"
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "sunglasses",
+   "category": "accessory",
+   "seg": [
+    "sunglasses"
+   ],
+   "synonyms": [
+    "shades"
+   ]
+  }
+ ],
+ "accessories": [
+  {
+   "name": "jhumkas",
+   "prompt": "a person wearing jhumka earrings",
+   "synonyms": [
+    "jhumka"
+   ]
+  },
+  {
+   "name": "statement earrings",
+   "prompt": "a person wearing big statement earrings",
+   "synonyms": [
+    "earrings"
+   ]
+  },
+  {
+   "name": "hoop earrings",
+   "prompt": "a person wearing hoop earrings",
+   "synonyms": [
+    "hoops"
+   ]
+  },
+  {
+   "name": "maang tikka",
+   "prompt": "a woman wearing a maang tikka on her forehead",
+   "synonyms": [
+    "tikka"
+   ]
+  },
+  {
+   "name": "nose ring",
+   "prompt": "a person wearing a nose ring nath",
+   "synonyms": [
+    "nath"
+   ]
+  },
+  {
+   "name": "bangles",
+   "prompt": "a person wearing many bangles",
+   "synonyms": [
+    "chudi"
+   ]
+  },
+  {
+   "name": "choker necklace",
+   "prompt": "a person wearing a choker necklace",
+   "synonyms": [
+    "choker"
+   ]
+  },
+  {
+   "name": "statement necklace",
+   "prompt": "a person wearing a large statement necklace",
+   "synonyms": [
+    "necklace",
+    "haar"
+   ]
+  },
+  {
+   "name": "layered necklaces",
+   "prompt": "a person wearing layered gold chain necklaces",
+   "synonyms": [
+    "chains"
+   ]
+  },
+  {
+   "name": "watch",
+   "prompt": "a person wearing a wristwatch",
+   "synonyms": []
+  },
+  {
+   "name": "hair bow",
+   "prompt": "a person wearing a bow in their hair",
+   "synonyms": [
+    "bow",
+    "ribbon"
+   ]
+  },
+  {
+   "name": "headband",
+   "prompt": "a person wearing a headband",
+   "synonyms": []
+  },
+  {
+   "name": "gajra",
+   "prompt": "a woman with a jasmine flower gajra in her hair",
+   "synonyms": []
+  },
+  {
+   "name": "bindi",
+   "prompt": "a woman wearing a bindi",
+   "synonyms": []
+  },
+  {
+   "name": "tie",
+   "prompt": "a man wearing a necktie",
+   "synonyms": [
+    "necktie"
+   ]
+  },
+  {
+   "name": "pocket square",
+   "prompt": "a suit with a pocket square",
+   "synonyms": []
+  }
+ ],
+ "colors": [
+  {
+   "name": "black",
+   "rgb": [
+    20,
+    20,
+    22
+   ],
+   "synonyms": [
+    "jet black",
+    "noir"
+   ]
+  },
+  {
+   "name": "charcoal",
+   "rgb": [
+    60,
+    62,
+    66
+   ],
+   "synonyms": [
+    "dark grey",
+    "dark gray"
+   ]
+  },
+  {
+   "name": "grey",
+   "rgb": [
+    128,
+    128,
+    130
+   ],
+   "synonyms": [
+    "gray",
+    "heather grey"
+   ]
+  },
+  {
+   "name": "light grey",
+   "rgb": [
+    196,
+    196,
+    198
+   ],
+   "synonyms": [
+    "light gray",
+    "silver grey"
+   ]
+  },
+  {
+   "name": "white",
+   "rgb": [
+    245,
+    245,
+    243
+   ],
+   "synonyms": [
+    "optic white"
+   ]
+  },
+  {
+   "name": "cream",
+   "rgb": [
+    240,
+    232,
+    210
+   ],
+   "synonyms": [
+    "off-white",
+    "off white",
+    "ivory",
+    "ecru"
+   ]
+  },
+  {
+   "name": "beige",
+   "rgb": [
+    215,
+    196,
+    165
+   ],
+   "synonyms": [
+    "nude",
+    "sand",
+    "oatmeal"
+   ]
+  },
+  {
+   "name": "camel",
+   "rgb": [
+    190,
+    145,
+    95
+   ],
+   "synonyms": [
+    "tan",
+    "caramel"
+   ]
+  },
+  {
+   "name": "brown",
+   "rgb": [
+    110,
+    70,
+    45
+   ],
+   "synonyms": [
+    "chocolate",
+    "mocha",
+    "coffee"
+   ]
+  },
+  {
+   "name": "khaki",
+   "rgb": [
+    170,
+    160,
+    115
+   ],
+   "synonyms": []
+  },
+  {
+   "name": "olive",
+   "rgb": [
+    100,
+    105,
+    50
+   ],
+   "synonyms": [
+    "army green",
+    "military green"
+   ]
+  },
+  {
+   "name": "sage",
+   "rgb": [
+    160,
+    180,
+    150
+   ],
+   "synonyms": [
+    "sage green",
+    "mint"
+   ]
+  },
+  {
+   "name": "green",
+   "rgb": [
+    40,
+    140,
+    70
+   ],
+   "synonyms": [
+    "kelly green"
+   ]
+  },
+  {
+   "name": "emerald",
+   "rgb": [
+    10,
+    95,
+    65
+   ],
+   "synonyms": [
+    "bottle green",
+    "dark green",
+    "forest green"
+   ]
+  },
+  {
+   "name": "teal",
+   "rgb": [
+    20,
+    120,
+    125
+   ],
+   "synonyms": [
+    "peacock",
+    "turquoise"
+   ]
+  },
+  {
+   "name": "light blue",
+   "rgb": [
+    160,
+    195,
+    225
+   ],
+   "synonyms": [
+    "baby blue",
+    "sky blue",
+    "powder blue"
+   ]
+  },
+  {
+   "name": "blue",
+   "rgb": [
+    40,
+    90,
+    190
+   ],
+   "synonyms": [
+    "royal blue",
+    "cobalt"
+   ]
+  },
+  {
+   "name": "denim blue",
+   "rgb": [
+    80,
+    110,
+    150
+   ],
+   "synonyms": [
+    "indigo",
+    "mid wash"
+   ]
+  },
+  {
+   "name": "navy",
+   "rgb": [
+    25,
+    35,
+    70
+   ],
+   "synonyms": [
+    "navy blue",
+    "dark blue"
+   ]
+  },
+  {
+   "name": "lavender",
+   "rgb": [
+    190,
+    170,
+    220
+   ],
+   "synonyms": [
+    "lilac"
+   ]
+  },
+  {
+   "name": "purple",
+   "rgb": [
+    100,
+    45,
+    130
+   ],
+   "synonyms": [
+    "violet",
+    "plum",
+    "aubergine",
+    "wine purple"
+   ]
+  },
+  {
+   "name": "light pink",
+   "rgb": [
+    245,
+    195,
+    205
+   ],
+   "synonyms": [
+    "baby pink",
+    "blush",
+    "pastel pink"
+   ]
+  },
+  {
+   "name": "pink",
+   "rgb": [
+    230,
+    110,
+    150
+   ],
+   "synonyms": [
+    "rose"
+   ]
+  },
+  {
+   "name": "hot pink",
+   "rgb": [
+    225,
+    30,
+    120
+   ],
+   "synonyms": [
+    "fuchsia",
+    "magenta",
+    "rani pink",
+    "barbie pink"
+   ]
+  },
+  {
+   "name": "red",
+   "rgb": [
+    200,
+    25,
+    35
+   ],
+   "synonyms": [
+    "scarlet",
+    "cherry red"
+   ]
+  },
+  {
+   "name": "burgundy",
+   "rgb": [
+    110,
+    20,
+    35
+   ],
+   "synonyms": [
+    "maroon",
+    "wine",
+    "oxblood"
+   ]
+  },
+  {
+   "name": "rust",
+   "rgb": [
+    175,
+    80,
+    40
+   ],
+   "synonyms": [
+    "terracotta",
+    "burnt orange"
+   ]
+  },
+  {
+   "name": "orange",
+   "rgb": [
+    240,
+    120,
+    30
+   ],
+   "synonyms": [
+    "tangerine"
+   ]
+  },
+  {
+   "name": "peach",
+   "rgb": [
+    250,
+    190,
+    155
+   ],
+   "synonyms": [
+    "coral",
+    "apricot"
+   ]
+  },
+  {
+   "name": "mustard",
+   "rgb": [
+    210,
+    165,
+    40
+   ],
+   "synonyms": [
+    "haldi yellow",
+    "ochre"
+   ]
+  },
+  {
+   "name": "yellow",
+   "rgb": [
+    250,
+    220,
+    60
+   ],
+   "synonyms": [
+    "lemon",
+    "butter yellow"
+   ]
+  },
+  {
+   "name": "gold",
+   "rgb": [
+    200,
+    165,
+    85
+   ],
+   "synonyms": [
+    "golden",
+    "zari"
+   ]
+  },
+  {
+   "name": "silver",
+   "rgb": [
+    190,
+    192,
+    198
+   ],
+   "synonyms": [
+    "metallic silver",
+    "chrome"
+   ]
+  }
+ ],
+ "patterns": [
+  "solid",
+  "striped",
+  "pinstripe",
+  "checked",
+  "plaid",
+  "gingham",
+  "houndstooth",
+  "floral",
+  "polka dot",
+  "animal print",
+  "leopard print",
+  "zebra print",
+  "snakeskin",
+  "camouflage",
+  "graphic print",
+  "logo print",
+  "abstract print",
+  "geometric print",
+  "paisley",
+  "tie-dye",
+  "color-block",
+  "argyle",
+  "bandhani",
+  "leheriya",
+  "ikat",
+  "block print",
+  "kalamkari",
+  "embroidered",
+  "chikankari",
+  "mirror work",
+  "zari work",
+  "sequined",
+  "beaded",
+  "lace",
+  "patchwork",
+  "ombre"
+ ],
+ "fabrics": [
+  "denim",
+  "cotton",
+  "linen",
+  "silk",
+  "satin",
+  "velvet",
+  "leather",
+  "faux leather",
+  "suede",
+  "knit",
+  "wool",
+  "tweed",
+  "corduroy",
+  "chiffon",
+  "georgette",
+  "organza",
+  "tulle",
+  "crepe",
+  "jersey",
+  "mesh",
+  "sheer",
+  "sequin fabric",
+  "metallic",
+  "fleece",
+  "nylon",
+  "banarasi silk",
+  "kanjeevaram silk",
+  "chanderi",
+  "khadi",
+  "net"
+ ],
+ "fits": [
+  "oversized",
+  "relaxed",
+  "regular fit",
+  "slim fit",
+  "fitted",
+  "bodycon",
+  "cropped",
+  "high-waisted",
+  "low-rise",
+  "baggy",
+  "flowy",
+  "structured",
+  "draped",
+  "layered",
+  "a-line",
+  "flared"
+ ],
+ "sleeves": [
+  "sleeveless",
+  "strapless",
+  "spaghetti strap",
+  "cap sleeves",
+  "short sleeves",
+  "three-quarter sleeves",
+  "long sleeves",
+  "puff sleeves",
+  "bell sleeves",
+  "off-shoulder sleeves",
+  "one-shoulder"
+ ],
+ "necklines": [
+  "crew neck",
+  "v-neck",
+  "deep v-neck",
+  "scoop neck",
+  "square neck",
+  "sweetheart neck",
+  "halter neck",
+  "off-shoulder",
+  "one-shoulder",
+  "boat neck",
+  "high neck",
+  "turtleneck",
+  "collared",
+  "mandarin collar",
+  "cowl neck",
+  "keyhole neck"
+ ],
+ "lengths": [
+  "cropped length",
+  "waist length",
+  "hip length",
+  "mini length",
+  "knee length",
+  "midi length",
+  "ankle length",
+  "maxi length",
+  "floor length"
+ ],
+ "occasions": [
+  {
+   "name": "casual everyday",
+   "prompt": "a casual everyday outfit",
+   "hashtags": [
+    "ootd",
+    "casualoutfit",
+    "everydaystyle",
+    "casualstyle"
+   ]
+  },
+  {
+   "name": "college",
+   "prompt": "a casual outfit for college class",
+   "hashtags": [
+    "collegeoutfit",
+    "campusstyle",
+    "backtoschool"
+   ]
+  },
+  {
+   "name": "office",
+   "prompt": "a professional office work outfit",
+   "hashtags": [
+    "officewear",
+    "workwear",
+    "officeoutfit",
+    "corporatestyle",
+    "workoutfit"
+   ]
+  },
+  {
+   "name": "brunch",
+   "prompt": "a chic outfit for weekend brunch",
+   "hashtags": [
+    "brunchoutfit",
+    "brunch"
+   ]
+  },
+  {
+   "name": "date night",
+   "prompt": "a date night outfit",
+   "hashtags": [
+    "datenight",
+    "datenightoutfit"
+   ]
+  },
+  {
+   "name": "party",
+   "prompt": "a night out party or clubbing outfit",
+   "hashtags": [
+    "partyoutfit",
+    "nightout",
+    "partywear",
+    "clubbing"
+   ]
+  },
+  {
+   "name": "concert",
+   "prompt": "a concert or music festival outfit",
+   "hashtags": [
+    "concertoutfit",
+    "festivaloutfit",
+    "coachella",
+    "lollapalooza",
+    "sunburn"
+   ]
+  },
+  {
+   "name": "airport",
+   "prompt": "a comfortable airport travel outfit",
+   "hashtags": [
+    "airportlook",
+    "airportstyle",
+    "travelstyle",
+    "travel"
+   ]
+  },
+  {
+   "name": "vacation",
+   "prompt": "a vacation or beach holiday outfit",
+   "hashtags": [
+    "vacationstyle",
+    "beachoutfit",
+    "resortwear",
+    "holiday",
+    "beach",
+    "goa"
+   ]
+  },
+  {
+   "name": "gym",
+   "prompt": "a gym workout outfit",
+   "hashtags": [
+    "gymoutfit",
+    "activewear",
+    "workout",
+    "gymwear",
+    "athleisure"
+   ]
+  },
+  {
+   "name": "wedding guest",
+   "prompt": "a wedding guest outfit",
+   "hashtags": [
+    "weddingguest",
+    "weddingguestoutfit",
+    "weddingseason",
+    "shaadi",
+    "shaadiseason"
+   ]
+  },
+  {
+   "name": "black tie",
+   "prompt": "a formal black tie gala outfit",
+   "hashtags": [
+    "blacktie",
+    "gala",
+    "redcarpet",
+    "formal"
+   ]
+  },
+  {
+   "name": "graduation",
+   "prompt": "a graduation day outfit",
+   "hashtags": [
+    "graduation",
+    "convocation"
+   ]
+  },
+  {
+   "name": "halloween",
+   "prompt": "a halloween costume",
+   "hashtags": [
+    "halloween",
+    "halloweencostume",
+    "costume",
+    "halloweenlook"
+   ],
+   "dates": [
+    [
+     "10-20",
+     "11-02"
+    ]
+   ]
+  },
+  {
+   "name": "christmas",
+   "prompt": "a festive christmas outfit",
+   "hashtags": [
+    "christmas",
+    "christmasoutfit",
+    "xmas",
+    "holidayseason"
+   ],
+   "dates": [
+    [
+     "12-15",
+     "12-27"
+    ]
+   ]
+  },
+  {
+   "name": "new year's eve",
+   "prompt": "a sparkly new year's eve party outfit",
+   "hashtags": [
+    "nye",
+    "newyearseve",
+    "newyear",
+    "nyeoutfit"
+   ],
+   "dates": [
+    [
+     "12-28",
+     "01-02"
+    ]
+   ]
+  },
+  {
+   "name": "valentine's day",
+   "prompt": "a valentine's day outfit in red and pink",
+   "hashtags": [
+    "valentinesday",
+    "valentines",
+    "galentines"
+   ],
+   "dates": [
+    [
+     "02-10",
+     "02-15"
+    ]
+   ]
+  },
+  {
+   "name": "diwali",
+   "prompt": "a festive indian diwali outfit",
+   "hashtags": [
+    "diwali",
+    "diwalioutfit",
+    "diwalilook",
+    "deepavali",
+    "festivelook",
+    "festivewear"
+   ]
+  },
+  {
+   "name": "holi",
+   "prompt": "a white outfit for holi festival of colours",
+   "hashtags": [
+    "holi",
+    "happyholi",
+    "holioutfit"
+   ]
+  },
+  {
+   "name": "navratri",
+   "prompt": "a colourful navratri garba chaniya choli outfit",
+   "hashtags": [
+    "navratri",
+    "garba",
+    "dandiya",
+    "garbanight",
+    "navratrioutfit"
+   ]
+  },
+  {
+   "name": "durga puja",
+   "prompt": "a bengali saree look for durga puja",
+   "hashtags": [
+    "durgapuja",
+    "pujo",
+    "pujolook"
+   ]
+  },
+  {
+   "name": "eid",
+   "prompt": "an elegant eid outfit",
+   "hashtags": [
+    "eid",
+    "eidmubarak",
+    "eidoutfit",
+    "eidlook"
+   ]
+  },
+  {
+   "name": "karva chauth",
+   "prompt": "a red bridal-style karva chauth outfit",
+   "hashtags": [
+    "karwachauth",
+    "karvachauth"
+   ]
+  },
+  {
+   "name": "raksha bandhan",
+   "prompt": "a festive outfit for raksha bandhan",
+   "hashtags": [
+    "rakhi",
+    "rakshabandhan"
+   ]
+  },
+  {
+   "name": "ganesh chaturthi",
+   "prompt": "a traditional outfit for ganesh chaturthi",
+   "hashtags": [
+    "ganeshchaturthi",
+    "ganpati",
+    "ganpatibappamorya"
+   ]
+  },
+  {
+   "name": "onam",
+   "prompt": "a kerala kasavu saree for onam",
+   "hashtags": [
+    "onam",
+    "kasavu"
+   ]
+  },
+  {
+   "name": "pooja",
+   "prompt": "a simple traditional indian outfit for a pooja at home",
+   "hashtags": [
+    "pooja",
+    "puja"
+   ]
+  },
+  {
+   "name": "haldi",
+   "prompt": "a yellow outfit for a haldi ceremony",
+   "hashtags": [
+    "haldi",
+    "haldiceremony",
+    "haldilook",
+    "haldioutfit"
+   ]
+  },
+  {
+   "name": "mehendi",
+   "prompt": "a green or colourful outfit for a mehendi ceremony",
+   "hashtags": [
+    "mehendi",
+    "mehndi",
+    "mehendilook",
+    "mehndioutfit"
+   ]
+  },
+  {
+   "name": "sangeet",
+   "prompt": "a glamorous outfit for a sangeet night",
+   "hashtags": [
+    "sangeet",
+    "sangeetlook",
+    "sangeetoutfit"
+   ]
+  },
+  {
+   "name": "cocktail",
+   "prompt": "a glamorous indo-western cocktail party outfit",
+   "hashtags": [
+    "cocktailparty",
+    "cocktaillook",
+    "engagement"
+   ]
+  },
+  {
+   "name": "reception",
+   "prompt": "a heavy embellished outfit for a wedding reception",
+   "hashtags": [
+    "reception",
+    "receptionlook"
+   ]
+  },
+  {
+   "name": "bridal",
+   "prompt": "an indian bridal outfit",
+   "hashtags": [
+    "bride",
+    "bridal",
+    "indianbride",
+    "bridetobe",
+    "dulhan"
+   ]
+  }
+ ],
+ "seasons": [
+  {
+   "name": "summer",
+   "prompt": "a light summer outfit for hot weather"
+  },
+  {
+   "name": "monsoon",
+   "prompt": "a rainy monsoon season outfit"
+  },
+  {
+   "name": "winter",
+   "prompt": "a warm layered winter outfit"
+  },
+  {
+   "name": "spring",
+   "prompt": "a fresh spring outfit"
+  },
+  {
+   "name": "autumn",
+   "prompt": "an autumn fall outfit"
+  }
+ ],
+ "styles": [
+  "streetwear",
+  "minimalist",
+  "old money",
+  "quiet luxury",
+  "y2k",
+  "boho",
+  "preppy",
+  "athleisure",
+  "grunge",
+  "cottagecore",
+  "coquette",
+  "clean girl",
+  "dark academia",
+  "indo-western",
+  "traditional indian",
+  "glam",
+  "smart casual",
+  "business formal",
+  "sporty",
+  "vintage",
+  "scandi",
+  "gorpcore",
+  "blokecore",
+  "parisian chic",
+  "edgy",
+  "romantic",
+  "maximalist",
+  "resort"
+ ],
+ "vibes": [
+  "bold",
+  "soft",
+  "edgy",
+  "elegant",
+  "playful",
+  "cozy",
+  "sexy",
+  "effortless",
+  "polished",
+  "dramatic",
+  "relaxed",
+  "regal"
+ ],
+ "palettes": [
+  "monochrome",
+  "all black",
+  "all white",
+  "neutrals",
+  "pastels",
+  "earth tones",
+  "jewel tones",
+  "brights",
+  "denim on denim",
+  "contrasting colours",
+  "tonal dressing"
+ ],
+ "genders": [
+  "womenswear",
+  "menswear"
+ ]
+}
