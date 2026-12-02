@@ -24,7 +24,7 @@ import modal
 
 MODEL_VERSION = "fclip-segb2-v1"
 CLIP_ID = "patrickjohncyh/fashion-clip"
-SEG_ID = "mattmattmatt/segformer_b2_clothes"
+SEG_ID = "mattmdjaga/segformer_b2_clothes"
 VOCAB_LOCAL = pathlib.Path(__file__).resolve().parent.parent / "vocab" / "vocab.json"
 
 
@@ -141,6 +141,16 @@ class Tagger:
         self.cproc = CLIPProcessor.from_pretrained(CLIP_ID)
         self.seg = SegformerForSemanticSegmentation.from_pretrained(SEG_ID).to(self.dev).eval()
         self.sproc = SegformerImageProcessor.from_pretrained(SEG_ID)
+        names = {int(k): v.lower() for k, v in self.seg.config.id2label.items()}
+        print("segmentation labels:", names)
+        # Map by label name so a different label order can't silently break regions.
+        by_name = {"hat": "hat", "sunglasses": "sunglasses", "upper-clothes": "upper", "skirt": "skirt",
+                   "pants": "pants", "dress": "dress", "belt": "belt", "left-shoe": "shoes", "right-shoe": "shoes",
+                   "bag": "bag", "scarf": "scarf"}
+        global SEG_REGIONS, PERSON_IDS
+        if any(n in by_name for n in names.values()):
+            SEG_REGIONS = {i: by_name[n] for i, n in names.items() if n in by_name}
+            PERSON_IDS = {i for i, n in names.items() if n in ("hair", "face", "left-leg", "right-leg", "left-arm", "right-arm")}
         self.vocab = Vocab(json.loads(pathlib.Path("/root/vocab.json").read_text()))
         self.sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
         self.text = {k: self._embed_text(v) for k, v in self.vocab.prompts().items()}
