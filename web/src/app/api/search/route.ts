@@ -28,8 +28,22 @@ export async function GET(req: NextRequest) {
     hits = data as Hit[];
   } else {
     const tags = await allTags(sb);
-    parsed = parseQuery(q, tags);
-    const vec = q.trim() ? await embedQuery(sb, q) : null;
+    // "@handle" or a bare handle in the query filters by that influencer.
+    const { data: infRows } = await sb.from("influencers").select("id,handle,display_name");
+    let rest = ` ${q.toLowerCase()} `;
+    const byInf: string[] = [];
+    for (const r of infRows ?? []) {
+      for (const name of [r.handle, r.display_name].filter(Boolean) as string[]) {
+        const n = name.toLowerCase();
+        for (const form of [`@${n}`, n]) {
+          if (rest.includes(` ${form} `)) { byInf.push(r.id); rest = rest.replace(` ${form} `, " "); }
+        }
+      }
+    }
+    influencers.push(...byInf.filter((id) => !influencers.includes(id)));
+    parsed = parseQuery(rest, tags);
+    const words = rest.trim();
+    const vec = words ? await embedQuery(sb, words) : null;
     const { data, error } = await sb.rpc("search_outfits", {
       query_vec: vec,
       p_clauses: parsed.clauses,

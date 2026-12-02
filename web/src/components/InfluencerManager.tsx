@@ -3,7 +3,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Influencer } from "@/lib/types";
 
-type Row = Influencer & { avatar_url: string | null; photos: number };
+type Row = Influencer & { avatar_url: string | null; posts: number; photos: number; tagged: number; looks: number };
 const BADGE: Record<string, string> = {
   queued: "bg-stone-200 text-stone-700", scraping: "bg-amber-100 text-amber-800", tagging: "bg-sky-100 text-sky-800",
   ready: "bg-emerald-100 text-emerald-800", failed: "bg-red-100 text-red-700",
@@ -70,8 +70,9 @@ export default function InfluencerManager({ initial, blockedUntil }: { initial: 
                 <p className="truncate font-medium">{i.platform === "instagram" ? "@" : ""}{i.handle}</p>
                 <span className={`rounded-full px-2 py-0.5 text-[11px] ${BADGE[i.status]}`} title={HINT[i.status]}>{i.status}</span>
               </div>
-              <p className="text-xs text-stone-500">
-                {i.photos} photos · {i.platform}
+              <Progress row={i} />
+              <p className="mt-1 text-xs text-stone-500">
+                {i.posts} posts · {i.photos} photos · {i.looks} outfit looks
                 {i.last_scraped_at ? ` · updated ${new Date(i.last_scraped_at).toLocaleDateString()}` : ""}
               </p>
               {i.last_error && <p className="mt-1 text-xs text-red-600">{i.last_error}</p>}
@@ -84,6 +85,29 @@ export default function InfluencerManager({ initial, blockedUntil }: { initial: 
         ))}
       </div>
       {!initial.length && <p className="text-stone-500">No influencers yet.</p>}
+    </div>
+  );
+}
+
+const STEPS = ["queued", "scraping", "tagging", "ready"];
+function Progress({ row }: { row: Row }) {
+  const step = STEPS.indexOf(row.status);
+  const pct = row.photos ? Math.round((row.tagged / row.photos) * 100) : 0;
+  const label =
+    row.status === "queued" ? "Waiting to start" :
+    row.status === "scraping" ? `Downloading posts… ${row.posts} so far` :
+    row.status === "tagging" ? `Tagging ${row.tagged} of ${row.photos} photos (${pct}%)` :
+    row.status === "ready" ? `Done: ${row.looks} searchable looks` : "Failed";
+  return (
+    <div className="mt-1.5">
+      <div className="flex gap-1">
+        {STEPS.map((s, n) => (
+          <span key={s} className={`h-1.5 flex-1 rounded-full ${row.status === "failed" ? "bg-red-300" : n < step || row.status === "ready" ? "bg-emerald-500" : n === step ? "bg-amber-400" : "bg-stone-200"}`}>
+            {s === "tagging" && row.status === "tagging" && <span className="block h-full rounded-full bg-emerald-500" style={{ width: `${pct}%` }} />}
+          </span>
+        ))}
+      </div>
+      <p className="mt-1 text-xs text-stone-600">{label}</p>
     </div>
   );
 }

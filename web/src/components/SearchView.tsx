@@ -53,7 +53,7 @@ export default function SearchView({ influencers, filterTags, initialQ = "" }: {
   return (
     <div className="space-y-5">
       <form onSubmit={(e) => { e.preventDefault(); setSubmitted(q.trim()); }} className="flex gap-2">
-        <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder='Try "red t-shirt", "black blazer with jeans", "lehenga for sangeet"' />
+        <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder='Try "red t-shirt", "lehenga for sangeet", or "@handle white sneakers"' />
         <button className="btn">Search</button>
       </form>
 
