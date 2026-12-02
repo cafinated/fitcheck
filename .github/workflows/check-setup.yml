@@ -1,0 +1,24 @@
+name: Check setup
+on: workflow_dispatch
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Which secrets are set (names only, never values)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          IG_USERNAME: ${{ secrets.IG_USERNAME }}
+          IG_PASSWORD: ${{ secrets.IG_PASSWORD }}
+          IG_SESSION_B64: ${{ secrets.IG_SESSION_B64 }}
+          FITCHECK_API_TOKEN: ${{ secrets.FITCHECK_API_TOKEN }}
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+          MODAL_TRIGGER_URL: ${{ secrets.MODAL_TRIGGER_URL }}
+        run: |
+          for n in SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY IG_USERNAME IG_PASSWORD IG_SESSION_B64 FITCHECK_API_TOKEN MODAL_TOKEN_ID MODAL_TOKEN_SECRET MODAL_TRIGGER_URL; do
+            v="${!n}"; if [ -n "$v" ]; then echo "SET     $n (length ${#v})"; else echo "MISSING $n"; fi
+          done
+          case "$SUPABASE_URL" in https://*.supabase.co) echo "SUPABASE_URL looks right";; "") ;; *) echo "SUPABASE_URL does not look like https://xxxx.supabase.co";; esac
+          case "$MODAL_TOKEN_ID" in ak-*) echo "MODAL_TOKEN_ID looks right";; "") ;; *) echo "MODAL_TOKEN_ID should start with ak-";; esac
+          case "$MODAL_TOKEN_SECRET" in as-*) echo "MODAL_TOKEN_SECRET looks right";; "") ;; *) echo "MODAL_TOKEN_SECRET should start with as-";; esac
