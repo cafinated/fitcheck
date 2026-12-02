@@ -56,6 +56,21 @@ def make_loader(client=None) -> instaloader.Instaloader:
         except Exception as e:  # noqa: BLE001
             log.info("%s did not work: %s", label, e)
         L.context._session.cookies.clear()  # noqa: SLF001 - reset before trying the next way
+    sid = os.environ.get("IG_SESSIONID")
+    if sid:
+        # Cookies copied from a browser where the throwaway account is already logged in.
+        from urllib.parse import unquote
+        cookies = {"sessionid": unquote(sid), "ds_user_id": unquote(sid).split(":")[0]}
+        if os.environ.get("IG_CSRFTOKEN"):
+            cookies["csrftoken"] = os.environ["IG_CSRFTOKEN"]
+        L.load_session(user, cookies)
+        try:
+            if L.test_login():
+                log.info("Logged in to Instagram with browser cookies.")
+                _cache(L, user, path, client)
+                return L
+        except Exception as e:  # noqa: BLE001
+            log.info("Browser cookies did not work: %s", e)
     password = os.environ.get("IG_PASSWORD")
     if not password:
         raise Blocked("No working session and no IG_PASSWORD secret")
@@ -68,12 +83,16 @@ def make_loader(client=None) -> instaloader.Instaloader:
     except (ix.LoginException, ix.ConnectionException) as e:
         raise Blocked(f"Instagram asked for a security check on login ({e}). Open the throwaway account in the "
                       "Instagram app, approve the login, then re-run. Or add IG_SESSION_B64 (see README).") from e
+    _cache(L, user, path, client)
+    log.info("Logged in to Instagram with username and password; session cached for next runs.")
+    return L
+
+
+def _cache(L, user, path, client) -> None:
     L.save_session_to_file(path)
     if client:
         with open(path, "rb") as f:
             put_setting(client, "ig_session", {"user": user, "b64": base64.b64encode(f.read()).decode()})
-    log.info("Logged in to Instagram with username and password; session cached for next runs.")
-    return L
 
 
 def iter_posts(handle: str, limit: int, known: set[str], client=None) -> Iterator[ScrapedPost]:
