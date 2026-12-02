@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export type IgStatus = { state: "ok" | "needs_login" | "pending"; at: string; error?: string } | null;
+export type IgStatus = { state: "ok" | "needs_login" | "pending" | "rate_limited"; at: string; error?: string } | null;
 
 export default function InstagramLogin({ status }: { status: IgStatus }) {
   const router = useRouter();
@@ -12,10 +12,11 @@ export default function InstagramLogin({ status }: { status: IgStatus }) {
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const tone = status?.state === "ok" ? "border-emerald-200 bg-emerald-50" : status?.state === "pending" ? "border-sky-200 bg-sky-50" : "border-amber-300 bg-amber-50";
+  const tone = status?.state === "ok" ? "border-emerald-200 bg-emerald-50" : status?.state === "pending" || status?.state === "rate_limited" ? "border-sky-200 bg-sky-50" : "border-amber-300 bg-amber-50";
   const title =
     status?.state === "ok" ? "Instagram connected" :
     status?.state === "pending" ? "New login saved. It's used on the next scraper run." :
+    status?.state === "rate_limited" ? "Instagram is slowing us down. The scraper retries on its own within 2 hours." :
     status?.state === "needs_login" ? "Instagram needs a fresh login" : "Connect the throwaway Instagram account";
 
   async function save(e: React.FormEvent) {

@@ -75,10 +75,14 @@ def run_job(client, job: dict) -> None:
                 consume(instagram.iter_posts(inf["handle"], inf["post_limit"], known, client))
                 save_avatar(client, inf)
             except instagram.Blocked as e:
-                log.warning("Instagram blocked the burner account (%s). Pausing it for 24h, using viewer site.", e)
-                put_setting(client, "ig_blocked_until", (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat())
+                rate_limited = "429" in str(e) and not any(w in str(e).lower() for w in ("checkpoint", "challenge", "login"))
+                pause = 2 if rate_limited else 24
+                log.warning("Instagram %s (%s). Pausing it for %sh, using viewer site.",
+                            "rate-limited us" if rate_limited else "blocked the burner account", e, pause)
+                put_setting(client, "ig_blocked_until", (datetime.now(timezone.utc) + timedelta(hours=pause)).isoformat())
                 put_setting(client, "ig_last_block", {"at": now(), "error": str(e)[:500]})
-                put_setting(client, "ig_status", {"state": "needs_login", "at": now(), "error": str(e)[:300]})
+                put_setting(client, "ig_status", {"state": "rate_limited" if rate_limited else "needs_login",
+                                                  "at": now(), "error": str(e)[:300]})
                 route = "viewer"
         if route == "viewer":
             remaining = max(inf["post_limit"] - saved_posts, 0)

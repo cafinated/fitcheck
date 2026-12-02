@@ -25,6 +25,22 @@ class Blocked(Exception):
     """Instagram challenged or rate-limited us; switch to the backup route."""
 
 
+class FailFastRateController(instaloader.RateController):
+    """Give up on a 429 instead of sleeping for up to an hour.
+
+    Instaloader's default waits out a 429 silently, which made a run sit for the
+    whole job timeout. We'd rather fall back and let the next scheduled run retry.
+    """
+
+    def handle_429(self, query_type: str) -> None:
+        raise ix.TooManyRequestsException(f"429 Too Many Requests ({query_type})")
+
+    def sleep(self, secs: float) -> None:
+        if secs > 120:
+            raise ix.TooManyRequestsException(f"429: Instagram wants a {round(secs)}s pause")
+        time.sleep(secs)
+
+
 def make_loader(client=None) -> instaloader.Instaloader:
     """Log in, preferring a saved session so we don't log in on every run.
 
@@ -35,6 +51,7 @@ def make_loader(client=None) -> instaloader.Instaloader:
         download_pictures=False, download_videos=False, download_video_thumbnails=False,
         download_geotags=False, download_comments=False, save_metadata=False, compress_json=False,
         quiet=True, max_connection_attempts=2, request_timeout=60,
+        rate_controller=lambda ctx: FailFastRateController(ctx),
     )
     user = os.environ.get("IG_USERNAME")
     if not user:
@@ -142,16 +159,22 @@ def _profile(L: instaloader.Instaloader, handle: str) -> instaloader.Profile:
     which Instagram redirects to its login page for cloud servers.
     """
     if L.context.is_logged_in:
-        try:
-            data = L.context.get_iphone_json(f"api/v1/users/web_profile_info/?username={handle}", {})
-            user = (data.get("data") or {}).get("user")
-            if user:
-                return instaloader.Profile(L.context, user)
-            raise ix.ProfileNotExistsException(f"@{handle} not found")
-        except ix.ProfileNotExistsException:
-            raise
-        except Exception as e:  # noqa: BLE001
-            log.info("Logged-in profile lookup failed (%s); trying the default lookup.", e)
+        # Same endpoint on two hosts: the web app's (www) and the phone app's (i.).
+        routes = (
+            ("www", lambda: L.context.get_json("api/v1/users/web_profile_info/", {"username": handle})),
+            ("iphone", lambda: L.context.get_iphone_json(f"api/v1/users/web_profile_info/?username={handle}", {})),
+        )
+        for name, fetch in routes:
+            try:
+                user = (fetch().get("data") or {}).get("user")
+                if user:
+                    log.info("Found @%s through the %s profile lookup.", handle, name)
+                    return instaloader.Profile(L.context, user)
+                raise ix.ProfileNotExistsException(f"@{handle} not found")
+            except ix.ProfileNotExistsException:
+                raise
+            except Exception as e:  # noqa: BLE001
+                log.info("The %s profile lookup failed (%s).", name, str(e)[:200])
     return instaloader.Profile.from_username(L.context, handle)
 
 
