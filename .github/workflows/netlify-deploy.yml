@@ -1,0 +1,17 @@
+name: Deploy app to Netlify (one-off)
+on:
+  workflow_dispatch:
+    inputs:
+      proxy_path:
+        description: "Netlify deploy link (from Claude)"
+        required: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Upload web/ and build it on Netlify
+        working-directory: web
+        run: npx -y @netlify/mcp@latest --site-id e22d0404-c73a-4497-a997-bfb8facacbb8 --proxy-path "${{ inputs.proxy_path }}"
