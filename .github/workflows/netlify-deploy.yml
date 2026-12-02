@@ -14,3 +14,11 @@ jobs:
         with: { node-version: 22 }
       - name: Upload the repo and build web/ on Netlify (root netlify.toml sets base=web)
         run: npx -y @netlify/mcp@latest --site-id e22d0404-c73a-4497-a997-bfb8facacbb8 --proxy-path "${{ inputs.proxy_path }}"
+      - name: Check the live site
+        if: always()
+        run: |
+          sleep 10
+          for p in / /login /api/search?q=red; do
+            echo "$p -> $(curl -s -o /tmp/body -w '%{http_code} %{redirect_url}' "https://fitcheck-shivam.netlify.app$p")"
+            head -c 300 /tmp/body; echo
+          done

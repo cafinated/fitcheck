@@ -1,3 +1,7 @@
 [build]
   command = "npm run build"
   publish = ".next"
+
+# Runs Next.js server pages, API routes and middleware as Netlify functions.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
