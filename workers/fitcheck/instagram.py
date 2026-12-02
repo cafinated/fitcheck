@@ -66,8 +66,8 @@ def make_loader(client=None) -> instaloader.Instaloader:
         from urllib.parse import unquote
         sid = unquote(sid.strip())
         cookies = {"sessionid": sid, "ds_user_id": sid.split(":")[0]}
-        if csrf:
-            cookies["csrftoken"] = csrf.strip()
+        # Instaloader needs a csrftoken; any value works as long as cookie and header match.
+        cookies["csrftoken"] = csrf.strip() if csrf else __import__("secrets").token_hex(16)
         L.load_session(user, cookies)
         try:
             if L.test_login():
