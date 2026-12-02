@@ -17,7 +17,7 @@ from typing import Iterator
 import instaloader
 from instaloader import exceptions as ix
 
-from .common import ScrapedMedia, ScrapedPost, fetch_image, get_setting, log, put_setting
+from .common import ScrapedMedia, ScrapedPost, fetch_image, get_setting, log, now, put_setting
 from .frames import pick_frames
 
 
@@ -56,21 +56,27 @@ def make_loader(client=None) -> instaloader.Instaloader:
         except Exception as e:  # noqa: BLE001
             log.info("%s did not work: %s", label, e)
         L.context._session.cookies.clear()  # noqa: SLF001 - reset before trying the next way
-    sid = os.environ.get("IG_SESSIONID")
-    if sid:
-        # Cookies copied from a browser where the throwaway account is already logged in.
+    # Cookies copied from a browser where the throwaway account is logged in:
+    # first the one pasted in the app (Influencers page), then the GitHub secret.
+    pasted = (get_setting(client, "ig_cookie") or {}) if client else {}
+    for label, sid, csrf in (("cookie pasted in the app", pasted.get("sessionid"), pasted.get("csrftoken")),
+                             ("IG_SESSIONID secret", os.environ.get("IG_SESSIONID"), os.environ.get("IG_CSRFTOKEN"))):
+        if not sid:
+            continue
         from urllib.parse import unquote
-        cookies = {"sessionid": unquote(sid), "ds_user_id": unquote(sid).split(":")[0]}
-        if os.environ.get("IG_CSRFTOKEN"):
-            cookies["csrftoken"] = os.environ["IG_CSRFTOKEN"]
+        sid = unquote(sid.strip())
+        cookies = {"sessionid": sid, "ds_user_id": sid.split(":")[0]}
+        if csrf:
+            cookies["csrftoken"] = csrf.strip()
         L.load_session(user, cookies)
         try:
             if L.test_login():
-                log.info("Logged in to Instagram with browser cookies.")
+                log.info("Logged in to Instagram with the %s.", label)
                 _cache(L, user, path, client)
                 return L
         except Exception as e:  # noqa: BLE001
-            log.info("Browser cookies did not work: %s", e)
+            log.info("The %s did not work: %s", label, e)
+        L.context._session.cookies.clear()  # noqa: SLF001
     password = os.environ.get("IG_PASSWORD")
     if not password:
         raise Blocked("No working session and no IG_PASSWORD secret")
@@ -91,6 +97,7 @@ def make_loader(client=None) -> instaloader.Instaloader:
 def _cache(L, user, path, client) -> None:
     L.save_session_to_file(path)
     if client:
+        put_setting(client, "ig_status", {"state": "ok", "at": now()})
         with open(path, "rb") as f:
             put_setting(client, "ig_session", {"user": user, "b64": base64.b64encode(f.read()).decode()})
 

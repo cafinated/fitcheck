@@ -13,7 +13,7 @@ const HINT: Record<string, string> = {
   scraping: "Downloading posts", tagging: "Tagging photos", ready: "Searchable", failed: "Something went wrong",
 };
 
-export default function InfluencerManager({ initial, blockedUntil }: { initial: Row[]; blockedUntil: string | null }) {
+export default function InfluencerManager({ initial }: { initial: Row[] }) {
   const router = useRouter();
   const [input, setInput] = useState("");
   const [limit, setLimit] = useState(150);
@@ -44,12 +44,6 @@ export default function InfluencerManager({ initial, blockedUntil }: { initial: 
         <h1 className="text-2xl font-semibold">Influencers</h1>
         <p className="text-sm text-stone-500">Instagram handles or profile links, and Pinterest board links.</p>
       </div>
-      {blockedUntil && (
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-          Instagram blocked the throwaway account. Scraping uses the backup viewer-site route until {new Date(blockedUntil).toLocaleString()}.
-          To fix it sooner, refresh the account&apos;s session (see the README).
-        </p>
-      )}
       <form className="flex flex-col gap-2 sm:flex-row" onSubmit={async (e) => { e.preventDefault(); if (await post({ input, post_limit: limit })) setInput(""); }}>
         <input className="input" placeholder="@handle, instagram.com/handle, or pinterest.com/user/board" value={input} onChange={(e) => setInput(e.target.value)} />
         <select className="input sm:!w-40" value={limit} onChange={(e) => setLimit(Number(e.target.value))}>

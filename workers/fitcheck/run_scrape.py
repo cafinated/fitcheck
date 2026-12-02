@@ -78,12 +78,19 @@ def run_job(client, job: dict) -> None:
                 log.warning("Instagram blocked the burner account (%s). Pausing it for 24h, using viewer site.", e)
                 put_setting(client, "ig_blocked_until", (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat())
                 put_setting(client, "ig_last_block", {"at": now(), "error": str(e)[:500]})
+                put_setting(client, "ig_status", {"state": "needs_login", "at": now(), "error": str(e)[:300]})
                 route = "viewer"
         if route == "viewer":
             remaining = max(inf["post_limit"] - saved_posts, 0)
             consume(viewer.iter_posts(inf["handle"], remaining, known, get_setting(client, "viewer")))
 
     log.info("Done @%s: %d new posts, %d images", inf["handle"], saved_posts, saved_images)
+    if not saved_images and not known and inf["platform"] == "instagram" and ig_blocked(client):
+        # Nothing saved because the account is blocked: wait for a fresh login instead of failing.
+        set_influencer(client, inf["id"], status="queued", last_error="Waiting for a new Instagram login (see top of this page)")
+        client.table("jobs").insert({"type": "scrape", "payload": job["payload"],
+                                     "run_after": (datetime.now(timezone.utc) + timedelta(hours=2)).isoformat()}).execute()
+        return
     set_influencer(client, inf["id"], status="tagging" if saved_images or known else "failed",
                    last_scraped_at=now(),
                    last_error=None if (saved_images or known) else "No posts found")
@@ -96,7 +103,7 @@ def main() -> int:
     args = ap.parse_args()
     client = sb()
     if os.environ.get("RESET_BLOCK") == "true":
-        put_setting(client, "ig_blocked_until", None)
+        client.table("settings").delete().eq("key", "ig_blocked_until").execute()
         log.info("Cleared the Instagram block flag.")
     ran = 0
     while ran < args.max_jobs:

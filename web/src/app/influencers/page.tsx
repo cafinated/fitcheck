@@ -1,6 +1,7 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { signPaths } from "@/lib/data";
 import InfluencerManager from "@/components/InfluencerManager";
+import InstagramLogin, { type IgStatus } from "@/components/InstagramLogin";
 import type { Influencer } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -13,12 +14,13 @@ export default async function Influencers() {
   const counts: Record<string, { posts: number; photos: number; tagged: number; looks: number }> = {};
   for (const r of (prog ?? []) as { influencer_id: string; posts: number; photos: number; tagged: number; looks: number }[]) counts[r.influencer_id] = r;
   const avatars = await signPaths(sb, list.map((i) => i.avatar_path ?? "").filter(Boolean));
-  const { data: block } = await sb.from("settings").select("value").eq("key", "ig_blocked_until").maybeSingle();
-  const blockedUntil = block?.value && new Date(block.value as string) > new Date() ? (block.value as string) : null;
+  const { data: st } = await sb.from("settings").select("value").eq("key", "ig_status").maybeSingle();
   return (
+    <div className="space-y-6">
+    <InstagramLogin status={(st?.value ?? null) as IgStatus} />
     <InfluencerManager
       initial={list.map((i) => ({ ...i, avatar_url: i.avatar_path ? avatars[i.avatar_path] : null, ...(counts[i.id] ?? { posts: 0, photos: 0, tagged: 0, looks: 0 }) }))}
-      blockedUntil={blockedUntil}
     />
+    </div>
   );
 }
