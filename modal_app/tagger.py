@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 
 import modal
 
-MODEL_VERSION = "fclip-segb2-v1"
+MODEL_VERSION = "fclip-segb2-v2"
 CLIP_ID = "patrickjohncyh/fashion-clip"
 SEG_ID = "mattmdjaga/segformer_b2_clothes"
 VOCAB_LOCAL = pathlib.Path(__file__).resolve().parent.parent / "vocab" / "vocab.json"
@@ -48,6 +48,21 @@ secret = modal.Secret.from_name("fitcheck")
 TH = {"garment": 0.25, "pattern": 0.30, "fabric": 0.30, "fit": 0.30, "sleeve": 0.35, "neckline": 0.30,
       "length": 0.30, "occasion": 0.22, "season": 0.40, "style": 0.20, "vibe": 0.20, "palette": 0.35,
       "gender": 0.70, "accessory": 0.62, "outfit": 0.50, "indian": 0.55}
+# Garment types that only make sense for one gender, or only in an Indian outfit. Used to stop
+# e.g. "kitten heels" on a menswear look or "dhoti pants" on a London street-style photo.
+WOMEN_ONLY = {"camisole", "crop top", "tube top", "halter top", "corset top", "bodysuit", "blouse", "saree blouse",
+              "leggings", "mini skirt", "midi skirt", "maxi skirt", "pleated skirt", "pencil skirt", "denim skirt",
+              "slip skirt", "palazzo", "sharara", "gharara", "lehenga skirt", "mini dress", "midi dress", "maxi dress",
+              "slip dress", "bodycon dress", "wrap dress", "shirt dress", "sundress", "evening gown", "playsuit",
+              "saree", "kurti", "anarkali", "salwar kameez", "dupatta", "stiletto heels", "block heels",
+              "kitten heels", "ballet flats", "mules", "potli bag", "clutch", "biker shorts"}
+MEN_ONLY = {"sherwani", "pathani suit", "bandhgala", "turban"}
+INDIAN_ONLY = {"saree blouse", "salwar", "churidar", "palazzo", "sharara", "gharara", "dhoti pants", "lehenga skirt",
+               "saree", "kurta", "kurti", "anarkali", "salwar kameez", "sherwani", "pathani suit", "dupatta",
+               "nehru jacket", "bandhgala", "juttis", "kolhapuris", "potli bag", "turban"}
+FESTIVE_WORDS = ("wedding", "shaadi", "sangeet", "mehendi", "mehndi", "haldi", "diwali", "holi", "navratri", "garba",
+                 "eid", "festive", "pooja", "puja", "karwa", "rakhi", "raksha", "durga", "ethnic", "traditional",
+                 "lehenga", "saree", "sherwani", "kurta", "couture", "baraat", "reception")
 SEG_REGIONS = {1: "hat", 3: "sunglasses", 4: "upper", 5: "skirt", 6: "pants", 7: "dress", 8: "belt",
                9: "shoes", 10: "shoes", 16: "bag", 17: "scarf"}
 PERSON_IDS = {2, 11, 12, 13, 14, 15}
@@ -109,7 +124,10 @@ class Vocab:
                            "a group photo of many people far away", "a close-up of a makeup product"],
             "indian": [f"a photo of a person wearing a {n}" for n in
                        ["saree", "lehenga", "kurta set", "anarkali suit", "sherwani", "salwar kameez"]]
-                      + ["a photo of a person wearing western clothes"],
+                      + ["a photo of a person wearing western clothes", "a photo of a person wearing jeans and a t-shirt",
+                         "a photo of a person wearing a coat and trousers", "a photo of a person wearing a suit and tie",
+                         "a photo of a person wearing a dress", "a photo of a person wearing streetwear",
+                         "a photo of a person wearing a shirt and shorts"],
         }
         return out
 
@@ -120,7 +138,7 @@ class Vocab:
                 "occasion": [o["name"] for o in r["occasions"]], "season": [s["name"] for s in r["seasons"]],
                 "style": r["styles"], "vibe": r["vibes"], "palette": r["palettes"], "gender": r["genders"],
                 "accessory": [a["name"] for a in r["accessories"]],
-                "indian": ["saree", "lehenga skirt", "kurta", "anarkali", "sherwani", "salwar kameez", None]}[kind]
+                "indian": ["saree", "lehenga skirt", "kurta", "anarkali", "sherwani", "salwar kameez"] + [None] * 7}[kind]
 
     def color_name(self, lab):
         import numpy as np
@@ -238,6 +256,24 @@ class Tagger:
         if not is_outfit:
             return result
 
+        # ---- whole-look gender and Indian wear first: they narrow the garment choices ----
+        text = " ".join([post.get("caption") or ""] + ["#" + h for h in (post.get("hashtags") or [])]).lower()
+        gp = self._probs(full, "gender")[0]
+        gender = self.vocab.names("gender")[int(gp.argmax())] if float(gp.max()) >= TH["gender"] else None
+        ind = self._probs(full, "indian")[0]
+        ind_names = self.vocab.names("indian")
+        festive = any(w in text for w in FESTIVE_WORDS)
+        indian_p = float(sum(ind[i] for i, n in enumerate(ind_names) if n))
+        best_i = max((i for i, n in enumerate(ind_names) if n), key=lambda i: float(ind[i]))
+        is_indian = indian_p >= (0.45 if festive else 0.7)
+        excluded = set()
+        if gender == "menswear":
+            excluded |= WOMEN_ONLY
+        elif gender == "womenswear":
+            excluded |= MEN_ONLY
+        if not is_indian:
+            excluded |= INDIAN_ONLY
+
         # ---- garments ----
         regions = {}
         for cid, region in SEG_REGIONS.items():
@@ -261,7 +297,7 @@ class Tagger:
             type_names = self.vocab.names("garment")
             for meta, emb in zip(metas, cembs):
                 region = meta["region"]
-                allowed = [i for i, t in enumerate(self.vocab.types) if region in t["seg"]]
+                allowed = [i for i, t in enumerate(self.vocab.types) if region in t["seg"] and t["name"] not in excluded]
                 g = {"category": REGION_FALLBACK[region], "subtype": None, "bbox": meta["bbox"],
                      "mask_area": round(meta["frac"], 4), "embedding": emb.cpu().numpy(), "attrs": {"region": region},
                      "tags": []}
@@ -294,11 +330,12 @@ class Tagger:
 
         # ---- whole outfit ----
         tags = result["image_tags"]
-        for kind, multi in [("season", 1), ("style", 2), ("vibe", 2), ("palette", 1), ("gender", 1)]:
+        if gender:
+            tags.append(("gender", gender, float(gp.max()), "model"))
+        for kind, multi in [("season", 1), ("style", 2), ("vibe", 2), ("palette", 1)]:
             tags += [(kind, n, c, "model") for n, c in self._top(self._probs(full, kind)[0], kind, multi)]
         occ_p = self._probs(full, "occasion")[0]
         occ_names = self.vocab.names("occasion")
-        text = " ".join([post.get("caption") or ""] + ["#" + h for h in (post.get("hashtags") or [])]).lower()
         posted = post.get("posted_at")
         md = datetime.fromisoformat(posted).strftime("%m-%d") if posted else None
         for i, o in enumerate(self.vocab.occasions):
@@ -320,12 +357,19 @@ class Tagger:
             pa = float((100.0 * full @ pair.T).softmax(-1)[0, 0])
             if pa >= TH["accessory"]:
                 tags.append(("accessory", name, pa, "model"))
-        ind = self._probs(full, "indian")[0]
-        v, i = ind.max(0)
-        ind_name = self.vocab.names("indian")[int(i)]
-        if ind_name and float(v) >= TH["indian"]:
-            tags.append(("garment", ind_name, float(v), "model"))
-            tags.append(("style", "traditional indian", float(v), "model"))
+        if is_indian:
+            name = ind_names[best_i]
+            if name in excluded:  # e.g. "lehenga skirt" on a menswear look: fall back to kurta
+                name = "kurta" if gender == "menswear" else name
+            tags.append(("garment", name, float(ind[best_i]), "model"))
+            tags.append(("style", "traditional indian", indian_p, "model"))
+        else:
+            # Zero-shot style/occasion often says "traditional indian" / "sangeet" for anything dressy.
+            tags[:] = [t for t in tags if not (t[0] == "style" and t[1] in ("traditional indian", "indo-western")
+                                                 and t[3] == "model")]
+            indian_occ = {"diwali", "holi", "navratri", "durga puja", "eid", "karva chauth", "raksha bandhan",
+                          "ganesh chaturthi", "onam", "pooja", "haldi", "mehendi", "sangeet"}
+            tags[:] = [t for t in tags if not (t[0] == "occasion" and t[1] in indian_occ and t[3] == "model")]
         return result
 
     def _save(self, row, res):
