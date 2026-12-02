@@ -164,6 +164,7 @@ def _profile(L: instaloader.Instaloader, handle: str) -> instaloader.Profile:
             ("www", lambda: L.context.get_json("api/v1/users/web_profile_info/", {"username": handle})),
             ("iphone", lambda: L.context.get_iphone_json(f"api/v1/users/web_profile_info/?username={handle}", {})),
         )
+        limited = 0
         for name, fetch in routes:
             try:
                 user = (fetch().get("data") or {}).get("user")
@@ -175,6 +176,10 @@ def _profile(L: instaloader.Instaloader, handle: str) -> instaloader.Profile:
                 raise
             except Exception as e:  # noqa: BLE001
                 log.info("The %s profile lookup failed (%s).", name, str(e)[:200])
+                limited += "429" in str(e)
+        if limited == len(routes):
+            # The page lookup below only redirects to login, which would read as a ban.
+            raise ix.TooManyRequestsException("429 Too Many Requests on every profile lookup")
     return instaloader.Profile.from_username(L.context, handle)
 
 
