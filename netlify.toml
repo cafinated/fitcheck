@@ -1,0 +1,5 @@
+# The app lives in web/. This lets Netlify build it even if the base directory isn't set in the UI.
+[build]
+  base = "web"
+  command = "npm run build"
+  publish = ".next"
