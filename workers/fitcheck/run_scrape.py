@@ -73,6 +73,7 @@ def run_job(client, job: dict) -> None:
         if route == "instaloader":
             try:
                 consume(instagram.iter_posts(inf["handle"], inf["post_limit"], known, client))
+                put_setting(client, "ig_status", {"state": "ok", "at": now()})
                 save_avatar(client, inf)
             except instagram.Blocked as e:
                 rate_limited = "429" in str(e) and not any(w in str(e).lower() for w in ("checkpoint", "challenge", "login"))
