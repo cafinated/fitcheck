@@ -4,6 +4,8 @@ jobs:
   trigger:
     runs-on: ubuntu-latest
     steps:
-      - run: >
-          curl -sf -X POST "${{ secrets.MODAL_TRIGGER_URL || 'https://cafinated--fitcheck-api-web.us-east.modal.run/trigger' }}"
-          -H "Authorization: Bearer ${{ secrets.FITCHECK_API_TOKEN }}"
+      - run: |
+          code=$(curl -s -o body.txt -w '%{http_code}' -X POST "${{ secrets.MODAL_TRIGGER_URL || 'https://cafinated--fitcheck-api-web.us-east.modal.run/trigger' }}" \
+            -H "Authorization: Bearer ${{ secrets.FITCHECK_API_TOKEN }}")
+          echo "HTTP $code"; head -c 800 body.txt; echo
+          [ "$code" -lt 400 ]
