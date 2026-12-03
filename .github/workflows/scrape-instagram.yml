@@ -8,13 +8,20 @@ on:
         description: "Try the throwaway account again now (after approving a login check in the Instagram app)"
         type: boolean
         default: false
+      chain:
+        description: "Keep going: after this run, wait for the next queued influencer and start again"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  actions: write   # lets the run start the next one (GitHub's own cron has been unreliable here)
 concurrency:
   group: instagram
   cancel-in-progress: false
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 330
     env:
       SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
       SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
@@ -35,3 +42,16 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python -m fitcheck.run_scrape --platform instagram --max-jobs 1
         working-directory: workers
+      - name: Wait for the next queued influencer, then start the next run
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.chain
+        working-directory: workers
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          wait=$(python -m fitcheck.next_wait --platform instagram)
+          echo "Next queued influencer is due in ${wait}s"
+          if [ "$wait" -lt 0 ]; then echo "Queue empty, stopping the chain."; exit 0; fi
+          [ "$wait" -gt 14400 ] && wait=14400   # stay inside the job time limit; the next run waits again
+          sleep "$wait"
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/scrape-instagram.yml/dispatches" \
+            -f ref=main -f 'inputs[chain]=true'
