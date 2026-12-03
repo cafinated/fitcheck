@@ -143,9 +143,11 @@ def iter_posts(handle: str, limit: int, known: set[str], client=None) -> Iterato
                 break
             seen += 1
             if post.shortcode in known:
-                # --fast-update behaviour: stop at the first post we already have.
-                log.info("Reached already-saved post %s, stopping.", post.shortcode)
-                break
+                if len(known) >= limit:
+                    # --fast-update behaviour: stop at the first post we already have.
+                    log.info("Reached already-saved post %s, stopping.", post.shortcode)
+                    break
+                continue  # an earlier run stopped part-way: skip what we have and keep going
             yield _convert(post)
             time.sleep(random.uniform(3, 8))
     except (ix.LoginRequiredException, ix.QueryReturnedBadRequestException, ix.TooManyRequestsException,
@@ -207,8 +209,10 @@ def _iter_feed(L: instaloader.Instaloader, handle: str, limit: int, known: set[s
                     return
                 seen += 1
                 if item.get("code") in known:
-                    log.info("Reached already-saved post %s, stopping.", item.get("code"))
-                    return
+                    if len(known) >= limit:
+                        log.info("Reached already-saved post %s, stopping.", item.get("code"))
+                        return
+                    continue  # an earlier run stopped part-way: skip what we have and keep going
                 yield _convert_item(item)
                 time.sleep(random.uniform(3, 8))
             if not data.get("more_available"):
