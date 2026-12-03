@@ -48,10 +48,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          wait=$(python -m fitcheck.next_wait --platform instagram)
-          echo "Next queued influencer is due in ${wait}s"
-          if [ "$wait" -lt 0 ]; then echo "Queue empty, stopping the chain."; exit 0; fi
-          [ "$wait" -gt 14400 ] && wait=14400   # stay inside the job time limit; the next run waits again
-          sleep "$wait"
+          # Re-check every 10 minutes, so a fresh login pasted on the site (which clears the pause) is picked up quickly.
+          for i in $(seq 1 24); do
+            wait=$(python -m fitcheck.next_wait --platform instagram)
+            echo "Next queued influencer is due in ${wait}s"
+            if [ "$wait" -lt 0 ]; then echo "Queue empty, stopping the chain."; exit 0; fi
+            [ "$wait" -le 0 ] && break
+            sleep $(( wait < 600 ? wait : 600 ))
+          done
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/scrape-instagram.yml/dispatches" \
             -f ref=main -f 'inputs[chain]=true'
