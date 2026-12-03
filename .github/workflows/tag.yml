@@ -32,9 +32,14 @@ jobs:
         working-directory: modal_app
         run: |
           if [ "${{ inputs.what }}" = "cache-queries" ]; then python run_local.py cache-queries; exit 0; fi
-          timeout 300m python run_local.py tag 100000 || echo "stopped (time limit or error)"
+          set +e
+          timeout 300m python run_local.py tag 100000
+          code=$?
+          # 124 = hit the time limit with work left: hand over to a fresh run. Any other failure: stop, don't loop.
+          if [ $code -eq 124 ]; then echo "again=yes" >> "$GITHUB_ENV"; fi
+          [ $code -eq 0 ] || [ $code -eq 124 ]
       - name: Start another run if photos are still waiting
-        if: always() && inputs.what != 'cache-queries'
+        if: env.again == 'yes'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

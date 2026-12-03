@@ -187,8 +187,8 @@ class Tagger:
         if any(n in by_name for n in names.values()):
             SEG_REGIONS = {i: by_name[n] for i, n in names.items() if n in by_name}
             PERSON_IDS = {i for i, n in names.items() if n in ("hair", "face", "left-leg", "right-leg", "left-arm", "right-arm")}
-        vp = pathlib.Path("/root/vocab.json")
-        self.vocab = Vocab(json.loads((vp if vp.exists() else VOCAB_LOCAL).read_text()))
+        vp = VOCAB_LOCAL if VOCAB_LOCAL.is_file() else pathlib.Path("/root/vocab.json")  # repo copy, or Modal's
+        self.vocab = Vocab(json.loads(vp.read_text()))
         self.sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
         self.text = {k: self._embed_text(v) for k, v in self.vocab.prompts().items()}
         self.tag_ids = self._load_tag_ids()
