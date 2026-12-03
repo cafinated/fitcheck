@@ -1,0 +1,6 @@
+torch==2.5.1
+transformers==4.46.3
+pillow
+numpy<2
+supabase==2.*
+requests

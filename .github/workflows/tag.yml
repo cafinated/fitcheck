@@ -1,0 +1,44 @@
+name: Tag photos
+# Runs the tagger on GitHub's free runners (public repo = unlimited minutes). Started by each scrape run,
+# and it starts itself again while untagged photos remain.
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "tag | cache-queries"
+        default: tag
+concurrency:
+  group: tagger
+  cancel-in-progress: false
+permissions:
+  contents: read
+  actions: write
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      HF_HOME: ~/.cache/huggingface
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: modal_app/requirements-local.txt }
+      - uses: actions/cache@v4
+        with: { path: ~/.cache/huggingface, key: hf-fclip-segb2-v1 }
+      - run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -r modal_app/requirements-local.txt
+      - name: Tag (stops after ~5h so the job can hand over to the next run)
+        working-directory: modal_app
+        run: |
+          if [ "${{ inputs.what }}" = "cache-queries" ]; then python run_local.py cache-queries; exit 0; fi
+          timeout 300m python run_local.py tag 100000 || echo "stopped (time limit or error)"
+      - name: Start another run if photos are still waiting
+        if: always() && inputs.what != 'cache-queries'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          left=$(python -c "import os; from supabase import create_client as c; print(len(c(os.environ['SUPABASE_URL'], os.environ['SUPABASE_SERVICE_ROLE_KEY']).table('images').select('id').is_('tagged_at','null').limit(1).execute().data))")
+          if [ "$left" -gt 0 ]; then
+            gh api -X POST "repos/${{ github.repository }}/actions/workflows/tag.yml/dispatches" -f ref=main -f 'inputs[what]=tag'
+          fi

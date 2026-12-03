@@ -20,7 +20,25 @@ import os
 import pathlib
 from datetime import datetime, timezone
 
-import modal
+try:
+    import modal
+except ImportError:  # running on GitHub Actions (see modal_app/run_local.py): make the Modal decorators no-ops
+    import types
+
+    def _passthrough(*a, **k):
+        if len(a) == 1 and callable(a[0]) and not k:
+            return a[0]
+        return lambda f: f
+
+    class _Stub:
+        """Accepts any Modal call chain (Image.debian_slim().pip_install()..., app.cls(...), ...)."""
+        def __init__(self, *a, **k): pass
+        def __call__(self, *a, **k): return self
+        def __getattr__(self, name):
+            return _passthrough if name in ("cls", "function", "local_entrypoint") else self
+
+    modal = types.SimpleNamespace(Image=_Stub(), App=_Stub, Secret=_Stub(), Cron=_Stub,
+                                  enter=_passthrough, method=_passthrough, asgi_app=_passthrough)
 
 MODEL_VERSION = "fclip-segb2-v2"
 CLIP_ID = "patrickjohncyh/fashion-clip"
@@ -169,7 +187,8 @@ class Tagger:
         if any(n in by_name for n in names.values()):
             SEG_REGIONS = {i: by_name[n] for i, n in names.items() if n in by_name}
             PERSON_IDS = {i for i, n in names.items() if n in ("hair", "face", "left-leg", "right-leg", "left-arm", "right-arm")}
-        self.vocab = Vocab(json.loads(pathlib.Path("/root/vocab.json").read_text()))
+        vp = pathlib.Path("/root/vocab.json")
+        self.vocab = Vocab(json.loads((vp if vp.exists() else VOCAB_LOCAL).read_text()))
         self.sb = create_client(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SERVICE_ROLE_KEY"])
         self.text = {k: self._embed_text(v) for k, v in self.vocab.prompts().items()}
         self.tag_ids = self._load_tag_ids()
