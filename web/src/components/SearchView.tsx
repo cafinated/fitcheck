@@ -5,7 +5,7 @@ import type { Hit, Influencer, Tag } from "@/lib/types";
 
 type Inf = Influencer & { avatar_url: string | null };
 const KIND_LABEL: Record<string, string> = {
-  occasion: "Occasion", season: "Season", style: "Style", vibe: "Vibe", palette: "Palette", gender: "For",
+  occasion: "Occasion", season: "Season", style: "Style", vibe: "Vibe", palette: "Palette",
 };
 const EXAMPLES = ["red t-shirt", "black blazer with jeans", "saree for diwali", "haldi outfit", "white sneakers", "halloween costume", "oversized denim jacket", "floral midi dress"];
 
@@ -13,6 +13,7 @@ export default function SearchView({ influencers, filterTags, initialQ = "" }: {
   const [q, setQ] = useState(initialQ);
   const [submitted, setSubmitted] = useState(initialQ);
   const [infSel, setInfSel] = useState<string[]>([]);
+  const [gender, setGender] = useState<"" | "men" | "women">("");
   const [tagSel, setTagSel] = useState<number[]>([]);
   const [hits, setHits] = useState<Hit[]>([]);
   const [page, setPage] = useState(0);
@@ -32,6 +33,7 @@ export default function SearchView({ influencers, filterTags, initialQ = "" }: {
     const sp = new URLSearchParams();
     if (submitted) sp.set("q", submitted);
     infSel.forEach((i) => sp.append("inf", i));
+    if (gender) sp.set("gender", gender);
     tagSel.forEach((t) => sp.append("tag", String(t)));
     sp.set("page", String(pageNo));
     const res = await fetch(`/api/search?${sp}`);
@@ -44,7 +46,7 @@ export default function SearchView({ influencers, filterTags, initialQ = "" }: {
     if (p?.fallback) setNote("No exact match for every word, so these are the closest looks.");
     else if (p?.matched?.length) setNote("Matched: " + p.matched.map((m: { name: string }) => m.name).join(" · ") + (p.rest ? ` (and "${p.rest}" by look)` : ""));
     else setNote(null);
-  }, [submitted, infSel, tagSel]);
+  }, [submitted, infSel, tagSel, gender]);
 
   useEffect(() => { setPage(0); run(0); }, [run]);
 
@@ -67,7 +69,7 @@ export default function SearchView({ influencers, filterTags, initialQ = "" }: {
 
       {influencers.length > 0 && (
         <div className="flex gap-3 overflow-x-auto pb-1">
-          {influencers.map((i) => {
+          {influencers.filter((i) => !gender || i.gender === gender).map((i) => {
             const on = infSel.includes(i.id);
             return (
               <button key={i.id} onClick={() => setInfSel(toggle(infSel, i.id))} className="flex w-16 shrink-0 flex-col items-center gap-1" title={i.display_name ?? i.handle}>
@@ -82,6 +84,12 @@ export default function SearchView({ influencers, filterTags, initialQ = "" }: {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
+        <div className="flex overflow-hidden rounded-full border border-stone-300 text-sm">
+          {([["", "All"], ["men", "Men"], ["women", "Women"]] as const).map(([v, label]) => (
+            <button key={v} className={`px-3 py-1 ${gender === v ? "bg-stone-900 text-white" : "bg-white text-stone-700"}`}
+              onClick={() => { setGender(v); setInfSel(infSel.filter((id) => !v || influencers.find((i) => i.id === id)?.gender === v)); }}>{label}</button>
+          ))}
+        </div>
         {Object.keys(KIND_LABEL).filter((k) => byKind[k]).map((k) => {
           const n = byKind[k].filter((t) => tagSel.includes(t.id)).length;
           return (
@@ -90,8 +98,8 @@ export default function SearchView({ influencers, filterTags, initialQ = "" }: {
             </button>
           );
         })}
-        {(tagSel.length > 0 || infSel.length > 0) && (
-          <button className="text-sm text-stone-500 underline" onClick={() => { setTagSel([]); setInfSel([]); }}>Clear filters</button>
+        {(tagSel.length > 0 || infSel.length > 0 || gender) && (
+          <button className="text-sm text-stone-500 underline" onClick={() => { setTagSel([]); setInfSel([]); setGender(""); }}>Clear filters</button>
         )}
       </div>
       {openKind && (

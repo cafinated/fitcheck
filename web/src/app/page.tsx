@@ -5,7 +5,7 @@ import type { Influencer, Tag } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const FILTER_KINDS = ["occasion", "season", "style", "vibe", "palette", "gender"];
+const FILTER_KINDS = ["occasion", "season", "style", "vibe", "palette"];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q } = await searchParams;

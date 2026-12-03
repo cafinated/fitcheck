@@ -17,6 +17,7 @@ export default function InfluencerManager({ initial }: { initial: Row[] }) {
   const router = useRouter();
   const [input, setInput] = useState("");
   const [limit, setLimit] = useState(150);
+  const [gender, setGender] = useState<"men" | "women">("men");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -33,7 +34,7 @@ export default function InfluencerManager({ initial }: { initial: Row[] }) {
     const j = await res.json();
     setBusy(false);
     if (!res.ok) { setMsg(j.error ?? "Failed"); return false; }
-    setMsg(j.started ? "Queued and started." : j.influencer || j.ok ? "Queued. It starts on the next scraper run." : null);
+    setMsg(j.saved ? "Saved." : j.started ? "Queued and started." : j.influencer || j.ok ? "Queued. It starts on the next scraper run." : null);
     router.refresh();
     return true;
   }
@@ -44,8 +45,12 @@ export default function InfluencerManager({ initial }: { initial: Row[] }) {
         <h1 className="text-2xl font-semibold">Influencers</h1>
         <p className="text-sm text-stone-500">Instagram handles or profile links, and Pinterest board links.</p>
       </div>
-      <form className="flex flex-col gap-2 sm:flex-row" onSubmit={async (e) => { e.preventDefault(); if (await post({ input, post_limit: limit })) setInput(""); }}>
+      <form className="flex flex-col gap-2 sm:flex-row" onSubmit={async (e) => { e.preventDefault(); if (await post({ input, post_limit: limit, gender })) setInput(""); }}>
         <input className="input" placeholder="@handle, instagram.com/handle, or pinterest.com/user/board" value={input} onChange={(e) => setInput(e.target.value)} />
+        <select className="input sm:!w-32" value={gender} onChange={(e) => setGender(e.target.value as "men" | "women")}>
+          <option value="men">Men</option>
+          <option value="women">Women</option>
+        </select>
         <select className="input sm:!w-40" value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
           {[50, 100, 150, 200, 300].map((n) => <option key={n} value={n}>{n} posts</option>)}
         </select>
@@ -72,6 +77,12 @@ export default function InfluencerManager({ initial }: { initial: Row[] }) {
               {i.last_error && <p className="mt-1 text-xs text-red-600">{i.last_error}</p>}
               <div className="mt-2 flex gap-2">
                 <button className="btn-ghost !px-2 !py-1 !text-xs" disabled={busy} onClick={() => post({ action: "refresh", id: i.id })}>Get new posts</button>
+                <select className="btn-ghost !px-2 !py-1 !text-xs" disabled={busy} value={i.gender ?? ""} title="Who this influencer dresses as; used by the Men / Women filter"
+                  onChange={(e) => post({ action: "gender", id: i.id, gender: e.target.value || null })}>
+                  <option value="">Gender?</option>
+                  <option value="men">Men</option>
+                  <option value="women">Women</option>
+                </select>
                 <button className="btn-ghost !px-2 !py-1 !text-xs" disabled={busy} onClick={() => { if (window.confirm(`Remove ${i.handle} and all their photos?`)) post({ action: "remove", id: i.id }); }}>Remove</button>
               </div>
             </div>

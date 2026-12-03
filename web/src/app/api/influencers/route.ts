@@ -33,8 +33,15 @@ async function dispatch(platform: string) {
 }
 
 export async function POST(req: NextRequest) {
-  const body = (await req.json()) as { input?: string; post_limit?: number; action?: string; id?: string };
+  const body = (await req.json()) as { input?: string; post_limit?: number; action?: string; id?: string; gender?: string | null };
   const sb = await supabaseServer();
+  const gender = body.gender === "men" || body.gender === "women" ? body.gender : null;
+
+  if (body.action === "gender") {
+    const { error } = await sb.from("influencers").update({ gender }).eq("id", body.id!);
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json({ ok: true, saved: true });
+  }
 
   if (body.action === "refresh" || body.action === "remove") {
     const { data: inf } = await sb.from("influencers").select("*").eq("id", body.id!).single();
@@ -57,7 +64,7 @@ export async function POST(req: NextRequest) {
   const limit = Math.min(Math.max(Number(body.post_limit) || 150, 10), 500);
   const { data: inf, error } = await sb
     .from("influencers")
-    .upsert({ platform: n.platform, handle: n.handle, post_limit: limit, status: "queued", last_error: null }, { onConflict: "platform,handle" })
+    .upsert({ platform: n.platform, handle: n.handle, post_limit: limit, status: "queued", last_error: null, ...(gender ? { gender } : {}) }, { onConflict: "platform,handle" })
     .select()
     .single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

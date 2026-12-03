@@ -9,7 +9,8 @@ const PAGE = 40;
 export async function GET(req: NextRequest) {
   const sp = req.nextUrl.searchParams;
   const q = sp.get("q") ?? "";
-  const influencers = sp.getAll("inf");
+  let influencers = sp.getAll("inf");
+  const gender = sp.get("gender"); // men | women
   const extraTags = sp.getAll("tag").map(Number).filter(Boolean);
   const page = Number(sp.get("page") ?? 0);
   const mode = sp.get("mode"); // similar | same
@@ -29,7 +30,7 @@ export async function GET(req: NextRequest) {
   } else {
     const tags = await allTags(sb);
     // "@handle" or a bare handle in the query filters by that influencer.
-    const { data: infRows } = await sb.from("influencers").select("id,handle,display_name");
+    const { data: infRows } = await sb.from("influencers").select("id,handle,display_name,gender");
     let rest = ` ${q.toLowerCase()} `;
     const byInf: string[] = [];
     for (const r of infRows ?? []) {
@@ -41,6 +42,12 @@ export async function GET(req: NextRequest) {
       }
     }
     influencers.push(...byInf.filter((id) => !influencers.includes(id)));
+    if (gender === "men" || gender === "women") {
+      // Filter by the influencer's gender (set on the Influencers page), not the per-photo guess.
+      const ids = (infRows ?? []).filter((r: { gender?: string | null }) => r.gender === gender).map((r) => r.id);
+      influencers = influencers.length ? influencers.filter((id) => ids.includes(id)) : ids;
+      if (!influencers.length) return NextResponse.json({ hits: [], parsed: null, pageSize: PAGE });
+    }
     parsed = parseQuery(rest, tags);
     const words = rest.trim();
     const vec = words ? await embedQuery(sb, words) : null;

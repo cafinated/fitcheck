@@ -14,6 +14,7 @@ create table public.influencers (
   platform text not null check (platform in ('instagram','pinterest')),
   handle text not null,
   display_name text, avatar_path text,
+  gender text check (gender in ('men','women')),  -- drives the Men / Women filter
   status text not null default 'queued' check (status in ('queued','scraping','tagging','ready','failed')),
   post_limit int not null default 150,
   last_scraped_at timestamptz, last_error text,
