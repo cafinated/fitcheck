@@ -1,0 +1,59 @@
+name: Scrape Reddit
+# Official Reddit Data API (read-only, app-only OAuth). Every 6 hours it takes the best new image posts of the
+# last day from each subreddit in seed/influencers.csv, then starts the tagger. No account, no logins to refresh.
+on:
+  schedule:
+    - cron: "37 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      only:
+        description: "Just this subreddit (leave empty for all)"
+        default: ""
+permissions:
+  contents: read
+  actions: write   # lets the run start the tagger
+concurrency:
+  group: reddit
+  cancel-in-progress: false
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+      REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+      REDDIT_USERNAME: ${{ secrets.REDDIT_USERNAME }}
+    steps:
+      - name: Stop quietly until the Reddit secrets are added
+        id: creds
+        run: |
+          if [ -z "$REDDIT_CLIENT_ID" ] || [ -z "$REDDIT_CLIENT_SECRET" ]; then
+            echo "::notice::Reddit is not set up yet: add the REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET secrets (README, 'Reddit')."
+            echo "ready=no" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.creds.outputs.ready == 'yes'
+        uses: actions/checkout@v4
+      - if: steps.creds.outputs.ready == 'yes'
+        uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - if: steps.creds.outputs.ready == 'yes'
+        run: pip install "supabase==2.*" pillow imagehash numpy requests
+      - name: Sync the subreddit list from seed/influencers.csv
+        if: steps.creds.outputs.ready == 'yes'
+        run: python -m fitcheck.seed seed/influencers.csv reddit
+        working-directory: workers
+      - name: Download new image posts
+        if: steps.creds.outputs.ready == 'yes'
+        run: python -m fitcheck.run_reddit ${ONLY:+--only "$ONLY"}
+        working-directory: workers
+        env:
+          ONLY: ${{ inputs.only }}
+      - name: Start tagging the new photos
+        if: always() && steps.creds.outputs.ready == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/tag.yml/dispatches" -f ref=main -f 'inputs[what]=tag' || true

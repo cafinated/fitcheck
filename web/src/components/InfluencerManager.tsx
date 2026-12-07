@@ -43,10 +43,10 @@ export default function InfluencerManager({ initial }: { initial: Row[] }) {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold">Influencers</h1>
-        <p className="text-sm text-stone-500">Instagram handles or profile links, and Pinterest board links.</p>
+        <p className="text-sm text-stone-500">Instagram handles or profile links, Pinterest board links, and subreddits (r/streetwear).</p>
       </div>
       <form className="flex flex-col gap-2 sm:flex-row" onSubmit={async (e) => { e.preventDefault(); if (await post({ input, post_limit: limit, gender })) setInput(""); }}>
-        <input className="input" placeholder="@handle, instagram.com/handle, or pinterest.com/user/board" value={input} onChange={(e) => setInput(e.target.value)} />
+        <input className="input" placeholder="@handle, instagram.com/handle, pinterest.com/user/board, or r/subreddit" value={input} onChange={(e) => setInput(e.target.value)} />
         <select className="input sm:!w-32" value={gender} onChange={(e) => setGender(e.target.value as "men" | "women")}>
           <option value="men">Men</option>
           <option value="women">Women</option>
@@ -66,7 +66,7 @@ export default function InfluencerManager({ initial }: { initial: Row[] }) {
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
-                <p className="truncate font-medium">{i.platform === "instagram" ? "@" : ""}{i.handle}</p>
+                <p className="truncate font-medium">{i.platform === "instagram" ? "@" : i.platform === "reddit" ? "r/" : ""}{i.handle}</p>
                 <span className={`rounded-full px-2 py-0.5 text-[11px] ${BADGE[i.status]}`} title={HINT[i.status]}>{i.status}</span>
               </div>
               <Progress row={i} />

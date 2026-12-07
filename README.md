@@ -7,7 +7,7 @@ influencers you follow styled it. Everything runs in the cloud on free tiers.
 | --- | --- | --- |
 | App (search, look detail, influencers) | Next.js on Netlify | `web/` |
 | Database, photos, login | Supabase project `fitcheck` | `supabase/` |
-| Scrapers (Instagram, Pinterest, video frames) | GitHub Actions | `workers/`, `.github/workflows/` |
+| Scrapers (Instagram, Pinterest, Reddit, video frames) | GitHub Actions | `workers/`, `.github/workflows/` |
 | Tagging and search embeddings | Modal (GPU) | `modal_app/` |
 | Tag list (garments, colours, occasions, festivals...) | one JSON file | `vocab/vocab.json` |
 
@@ -34,6 +34,24 @@ run **Scrape Instagram** manually with "Try the throwaway account again now" tic
 session file in a GitHub Codespace (free with GitHub Student):
 `pip install instaloader && instaloader --login YOUR_THROWAWAY` (enter the code it asks for), then
 `base64 -w0 ~/.config/instaloader/session-YOUR_THROWAWAY` and paste the output into the `IG_SESSION_B64` secret.
+
+### Reddit (optional, no account to babysit)
+**Scrape Reddit** runs every 6 hours. It uses Reddit's official Data API with read-only, app-only OAuth (no
+password, no login to refresh). For each subreddit in `seed/influencers.csv` (`reddit,<subreddit>,<max new posts per run>,<gender>`)
+it takes the best image posts of the last day (score 20 or more by default), skips NSFW, spoilers, videos,
+text and link posts, saves them like any other post and starts **Tag photos**. Each subreddit shows up on the
+Influencers page as `r/<name>`, and you can add one there by typing `r/<name>`.
+
+1. Request API access. Since late 2025 Reddit approves new apps by hand: sign in, open
+   https://www.reddit.com/prefs/apps, choose **create another app**, type **script**, redirect URI
+   `http://localhost:8080`, and describe it honestly ("personal, non-commercial: reads public image posts from a
+   few fashion subreddits a few times a day to build a private outfit search; no posting, no resale, no AI
+   training"). If the page sends you to a form instead, fill in Reddit's developer access request with the same text.
+2. Once approved, add the secrets `REDDIT_CLIENT_ID` (the string under the app name), `REDDIT_CLIENT_SECRET`
+   (the "secret"), and `REDDIT_USERNAME` (your Reddit username, used only in the User-Agent Reddit asks for).
+
+Until the secrets exist the workflow stops quietly with a notice instead of failing. Tune it with the `reddit`
+row in the Supabase `settings` table, e.g. `{"min_score": 20, "min_score_by_sub": {"streetwear": 100}}`.
 
 ### 2. Deploy the tagger
 Run the **Deploy tagger to Modal** workflow (Actions tab). It copies the Supabase secrets into Modal and deploys.

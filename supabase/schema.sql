@@ -11,7 +11,7 @@ $$;
 
 create table public.influencers (
   id uuid primary key default gen_random_uuid(),
-  platform text not null check (platform in ('instagram','pinterest')),
+  platform text not null check (platform in ('instagram','pinterest','reddit')),
   handle text not null,
   display_name text, avatar_path text,
   gender text check (gender in ('men','women')),  -- drives the Men / Women filter
@@ -154,3 +154,8 @@ $$;
 --   ranked by how close the first clause's garment (or the whole image) is to the query text.
 -- similar_images(p_image_id) and same_item(p_garment_id): nearest neighbours by embedding.
 -- Full bodies are in the Supabase migrations "search_functions" and "search_ignore_removed_tags".
+
+-- Migration "reddit_source" (Reddit subreddits are stored as influencers with platform = 'reddit'):
+--   alter table public.influencers drop constraint influencers_platform_check;
+--   alter table public.influencers add constraint influencers_platform_check
+--     check (platform in ('instagram','pinterest','reddit'));

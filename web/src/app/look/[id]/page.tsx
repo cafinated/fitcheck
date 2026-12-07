@@ -41,7 +41,7 @@ export default async function Look({ params, searchParams }: { params: Promise<{
       </div>
       <aside className="space-y-6">
         <div>
-          <p className="text-lg font-semibold">@{post.influencers.handle}</p>
+          <p className="text-lg font-semibold">{post.influencers.platform === "reddit" ? "r/" : "@"}{post.influencers.handle}</p>
           <p className="text-sm text-stone-500">
             {post.influencers.platform}
             {post.posted_at ? ` · ${new Date(post.posted_at).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}` : ""}
