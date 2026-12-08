@@ -7,7 +7,7 @@ influencers you follow styled it. Everything runs in the cloud on free tiers.
 | --- | --- | --- |
 | App (search, look detail, influencers) | Next.js on Netlify | `web/` |
 | Database, photos, login | Supabase project `fitcheck` | `supabase/` |
-| Scrapers (Instagram, Pinterest, Reddit, video frames) | GitHub Actions | `workers/`, `.github/workflows/` |
+| Scrapers (Instagram, Pinterest, Pexels, Bluesky, video frames) | GitHub Actions | `workers/`, `.github/workflows/` |
 | Tagging and search embeddings | Modal (GPU) | `modal_app/` |
 | Tag list (garments, colours, occasions, festivals...) | one JSON file | `vocab/vocab.json` |
 
@@ -35,7 +35,21 @@ session file in a GitHub Codespace (free with GitHub Student):
 `pip install instaloader && instaloader --login YOUR_THROWAWAY` (enter the code it asks for), then
 `base64 -w0 ~/.config/instaloader/session-YOUR_THROWAWAY` and paste the output into the `IG_SESSION_B64` secret.
 
-### Reddit (optional, no account to babysit)
+### Pexels and Bluesky (no account to babysit)
+**Scrape Pexels and Bluesky** runs every 6 hours. Both use official, free APIs with no approval step.
+- **Pexels**: rows like `pexels,men street style,20,men` (a search). Needs the `PEXELS_API_KEY` secret: sign up at
+  https://www.pexels.com/api/ and copy the key (free, instant). Photos are free to use under the Pexels licence;
+  each saved look links to the photo's page and credits the photographer.
+- **Bluesky**: rows like `bluesky,menswear,20,men` (a hashtag without the #). No key needed; posts labelled
+  adult/graphic and authors who opted out of logged-out viewing are skipped. If Bluesky ever requires a login
+  for search, add `BSKY_HANDLE` and `BSKY_APP_PASSWORD` (Settings → Privacy and security → App passwords).
+
+The last number is the most new posts per source per run. Repeated photos are never saved twice.
+Add one on the Influencers page by typing `#menswear` or `pexels: men street style`.
+
+### Reddit (inactive)
+Reddit declined API access for this project (Dec 2026) and has closed logged-out access, so this workflow's
+schedule is off. The code stays in case access is granted later.
 **Scrape Reddit** runs every 6 hours. It uses Reddit's official Data API with read-only, app-only OAuth (no
 password, no login to refresh). For each subreddit in `seed/influencers.csv` (`reddit,<subreddit>,<max new posts per run>,<gender>`)
 it takes the best image posts of the last day (score 20 or more by default), skips NSFW, spoilers, videos,
