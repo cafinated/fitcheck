@@ -20,3 +20,9 @@ instagram,_abix_,50,men
 instagram,ericjess,50,men
 instagram,itsyourdb,50,men
 instagram,johnparkerhisaw,50,men
+# Reddit: subreddit name; post_limit = most new image posts taken per run (the best of the last day)
+reddit,malefashion,25,men
+reddit,streetwear,25,men
+reddit,mensfashion,25,men
+reddit,malefashionadvice,25,men
+reddit,OUTFITS,25,

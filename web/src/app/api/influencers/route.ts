@@ -1,14 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 
-function normalise(input: string): { platform: "instagram" | "pinterest"; handle: string } | null {
+function normalise(input: string): { platform: "instagram" | "pinterest" | "reddit"; handle: string } | null {
   const s = input.trim();
   if (!s) return null;
+  const sub = s.match(/^\/?r\/([A-Za-z0-9_]{2,21})\/?$/);
+  if (sub) return { platform: "reddit", handle: sub[1].toLowerCase() };
   try {
     if (s.startsWith("http")) {
       const u = new URL(s);
       const parts = u.pathname.split("/").filter(Boolean);
       if (u.hostname.includes("pinterest")) return { platform: "pinterest", handle: parts.slice(0, 2).join("/") };
+      if (u.hostname.includes("reddit")) return parts[0] === "r" && parts[1] ? { platform: "reddit", handle: parts[1].toLowerCase() } : null;
       if (u.hostname.includes("instagram")) return parts[0] ? { platform: "instagram", handle: parts[0].toLowerCase() } : null;
       return null;
     }
@@ -23,7 +26,7 @@ async function dispatch(platform: string) {
   const token = process.env.GITHUB_DISPATCH_TOKEN;
   const repo = process.env.GITHUB_REPO ?? "cafinated/fitcheck";
   if (!token) return false;
-  const wf = platform === "pinterest" ? "scrape-pinterest.yml" : "scrape-instagram.yml";
+  const wf = platform === "pinterest" ? "scrape-pinterest.yml" : platform === "reddit" ? "scrape-reddit.yml" : "scrape-instagram.yml";
   const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${wf}/dispatches`, {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json" },
@@ -60,8 +63,9 @@ export async function POST(req: NextRequest) {
   }
 
   const n = normalise(body.input ?? "");
-  if (!n || !n.handle) return NextResponse.json({ error: "Paste an Instagram handle, profile URL, or Pinterest board URL." }, { status: 400 });
-  const limit = Math.min(Math.max(Number(body.post_limit) || 150, 10), 500);
+  if (!n || !n.handle) return NextResponse.json({ error: "Paste an Instagram handle, profile URL, Pinterest board URL, or r/subreddit." }, { status: 400 });
+  // For a subreddit, post_limit is the most new posts per run (it is visited every 6 hours).
+  const limit = n.platform === "reddit" ? 25 : Math.min(Math.max(Number(body.post_limit) || 150, 10), 500);
   const { data: inf, error } = await sb
     .from("influencers")
     .upsert({ platform: n.platform, handle: n.handle, post_limit: limit, status: "queued", last_error: null, ...(gender ? { gender } : {}) }, { onConflict: "platform,handle" })
