@@ -8,6 +8,7 @@ import logging
 import os
 import pathlib
 import random
+import re
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -144,7 +145,8 @@ def save_post(client: Client, influencer: dict, post: ScrapedPost) -> int:
     }, on_conflict="platform_post_id").execute().data[0]
 
     safe_id = hashlib.sha1(post.platform_post_id.encode()).hexdigest()[:16]
-    base = f"{influencer['platform']}/{influencer['handle']}/{safe_id}"
+    folder = re.sub(r"[^A-Za-z0-9._/-]+", "-", influencer["handle"]).strip("-") or "x"
+    base = f"{influencer['platform']}/{folder}/{safe_id}"
     rows = []
     for n, (m, ph) in enumerate(fresh):
         full, w, h = to_webp(m.image, FULL_PX, 80)

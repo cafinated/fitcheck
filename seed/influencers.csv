@@ -26,3 +26,10 @@ reddit,streetwear,25,men
 reddit,mensfashion,25,men
 reddit,malefashionadvice,25,men
 reddit,OUTFITS,25,
+# Pexels: a search; Bluesky: a hashtag without the #. post_limit = most new posts taken per run (every 6 hours)
+pexels,men street style,20,men
+pexels,menswear outfit,20,men
+pexels,men casual outfit,20,men
+bluesky,menswear,20,men
+bluesky,mensfashion,20,men
+bluesky,mensstyle,20,men

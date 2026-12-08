@@ -1,6 +1,6 @@
 export type Tag = { id: number; kind: string; name: string; synonyms: string[]; category: string | null };
 export type Influencer = {
-  id: string; platform: "instagram" | "pinterest" | "reddit"; handle: string; display_name: string | null;
+  id: string; platform: "instagram" | "pinterest" | "reddit" | "pexels" | "bluesky"; handle: string; display_name: string | null;
   avatar_path: string | null; status: string; post_limit: number; last_scraped_at: string | null;
   last_error: string | null; gender: "men" | "women" | null;
 };
