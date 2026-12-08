@@ -82,9 +82,55 @@ def existing_post_ids(client: Client, ids: list[str]) -> set[str]:
     return out
 
 
+DUP_DISTANCE = 4  # perceptual-hash bits that may differ for two photos to count as the same photo
+
+
+class SeenPhotos:
+    """Perceptual hashes of every saved photo, from every source, so a repost (same photo on Instagram and
+    Reddit, a re-upload, a resized or re-compressed copy) is never saved twice."""
+
+    def __init__(self) -> None:
+        self.hashes: set[int] | None = None
+
+    def load(self, client: Client) -> None:
+        self.hashes, start = set(), 0
+        while True:
+            rows = client.table("images").select("phash").order("id").range(start, start + 999).execute().data
+            self.hashes |= {int(r["phash"], 16) for r in rows if r.get("phash")}
+            if len(rows) < 1000:
+                break
+            start += 1000
+        log.info("Loaded %d photo fingerprints for duplicate checks", len(self.hashes))
+
+    def is_dup(self, h: int) -> bool:
+        if h in self.hashes:
+            return True
+        return any((h ^ o).bit_count() <= DUP_DISTANCE for o in self.hashes)
+
+    def add(self, h: int) -> None:
+        self.hashes.add(h)
+
+
+SEEN = SeenPhotos()
+
+
 def save_post(client: Client, influencer: dict, post: ScrapedPost) -> int:
-    """Upload a post's media and insert rows. Returns number of images saved."""
-    if not post.media:
+    """Upload a post's media and insert rows. Returns number of images saved.
+
+    Photos that look the same as one already saved (from any source) are skipped; a post whose photos are all
+    repeats is not saved at all."""
+    if SEEN.hashes is None:
+        SEEN.load(client)
+    fresh = []
+    for m in post.media:
+        ph = int(str(imagehash.phash(m.image.convert("RGB"))), 16)
+        if SEEN.is_dup(ph):
+            continue
+        SEEN.add(ph)  # also catches the same photo twice inside one post
+        fresh.append((m, ph))
+    if len(fresh) < len(post.media):
+        log.info("  %s: skipped %d repeated photo(s)", post.platform_post_id, len(post.media) - len(fresh))
+    if not fresh:
         return 0
     prow = client.table("posts").upsert({
         "influencer_id": influencer["id"],
@@ -100,7 +146,7 @@ def save_post(client: Client, influencer: dict, post: ScrapedPost) -> int:
     safe_id = hashlib.sha1(post.platform_post_id.encode()).hexdigest()[:16]
     base = f"{influencer['platform']}/{influencer['handle']}/{safe_id}"
     rows = []
-    for n, m in enumerate(post.media):
+    for n, (m, ph) in enumerate(fresh):
         full, w, h = to_webp(m.image, FULL_PX, 80)
         thumb, _, _ = to_webp(m.image, THUMB_PX, 70)
         fpath, tpath = f"{base}/{n}.webp", f"thumbs/{base}/{n}.webp"
@@ -111,7 +157,7 @@ def save_post(client: Client, influencer: dict, post: ScrapedPost) -> int:
         rows.append({
             "post_id": prow["id"], "idx": n, "source": m.source, "frame_ts": m.frame_ts,
             "storage_path": fpath, "thumb_path": tpath, "width": w, "height": h,
-            "phash": str(imagehash.phash(m.image.convert("RGB"))),
+            "phash": f"{ph:016x}",
         })
     client.table("images").upsert(rows, on_conflict="post_id,idx").execute()
     return len(rows)
