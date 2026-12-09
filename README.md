@@ -40,9 +40,10 @@ session file in a GitHub Codespace (free with GitHub Student):
 - **Pexels**: rows like `pexels,men street style,20,men` (a search). Needs the `PEXELS_API_KEY` secret: sign up at
   https://www.pexels.com/api/ and copy the key (free, instant). Photos are free to use under the Pexels licence;
   each saved look links to the photo's page and credits the photographer.
-- **Bluesky**: rows like `bluesky,menswear,20,men` (a hashtag without the #). No key needed; posts labelled
-  adult/graphic and authors who opted out of logged-out viewing are skipped. If Bluesky ever requires a login
-  for search, add `BSKY_HANDLE` and `BSKY_APP_PASSWORD` (Settings → Privacy and security → App passwords).
+- **Bluesky**: rows like `bluesky,someone.bsky.social,20,men` (an account's own photo posts, no login needed) or
+  `bluesky,menswear,20,men` (a hashtag without the #). Bluesky requires a login for hashtag search: add
+  `BSKY_HANDLE` and `BSKY_APP_PASSWORD` (Bluesky → Settings → Privacy and security → App passwords; read-only use).
+  Posts labelled adult/graphic and authors who opted out of logged-out viewing are skipped.
 
 The last number is the most new posts per source per run. Repeated photos are never saved twice.
 Add one on the Influencers page by typing `#menswear` or `pexels: men street style`.

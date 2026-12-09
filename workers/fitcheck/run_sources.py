@@ -71,6 +71,9 @@ def main() -> int:
             set_influencer(client, inf["id"], status="tagging" if (saved_images or known) else "ready",
                            last_scraped_at=now(), last_error=None)
             total += saved_images
+        except mod.NoCredentials as e:
+            log.warning("%s %s skipped: %s", plat, inf["handle"], e)
+            set_influencer(client, inf["id"], status="tagging" if known else "queued", last_error=str(e)[:500])
         except Exception as e:  # noqa: BLE001  one bad source shouldn't stop the others
             traceback.print_exc()
             set_influencer(client, inf["id"], status="tagging" if known else "failed",
