@@ -1,9 +1,8 @@
 name: Scrape Reddit
 # Official Reddit Data API (read-only, app-only OAuth). Every 6 hours it takes the best new image posts of the
 # last day from each subreddit in seed/influencers.csv, then starts the tagger. No account, no logins to refresh.
+# Schedule off: Reddit declined API access (Dec 2026) and closed logged-out access. Run by hand if that changes.
 on:
-  schedule:
-    - cron: "37 */6 * * *"
   workflow_dispatch:
     inputs:
       only:

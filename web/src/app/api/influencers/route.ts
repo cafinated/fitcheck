@@ -1,9 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 
-function normalise(input: string): { platform: "instagram" | "pinterest" | "reddit"; handle: string } | null {
+function normalise(input: string): { platform: "instagram" | "pinterest" | "reddit" | "pexels" | "bluesky"; handle: string } | null {
   const s = input.trim();
   if (!s) return null;
+  const tag = s.match(/^#([A-Za-z0-9_]{2,64})$/);
+  if (tag) return { platform: "bluesky", handle: tag[1].toLowerCase() };
+  const px = s.match(/^pexels:\s*(.{2,80})$/i);
+  if (px) return { platform: "pexels", handle: px[1].toLowerCase().split(/\s+/).join(" ") };
   const sub = s.match(/^\/?r\/([A-Za-z0-9_]{2,21})\/?$/);
   if (sub) return { platform: "reddit", handle: sub[1].toLowerCase() };
   try {
@@ -26,7 +30,7 @@ async function dispatch(platform: string) {
   const token = process.env.GITHUB_DISPATCH_TOKEN;
   const repo = process.env.GITHUB_REPO ?? "cafinated/fitcheck";
   if (!token) return false;
-  const wf = platform === "pinterest" ? "scrape-pinterest.yml" : platform === "reddit" ? "scrape-reddit.yml" : "scrape-instagram.yml";
+  const wf = platform === "pinterest" ? "scrape-pinterest.yml" : platform === "reddit" ? "scrape-reddit.yml" : platform === "pexels" || platform === "bluesky" ? "scrape-sources.yml" : "scrape-instagram.yml";
   const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/${wf}/dispatches`, {
     method: "POST",
     headers: { authorization: `Bearer ${token}`, accept: "application/vnd.github+json" },
@@ -63,9 +67,9 @@ export async function POST(req: NextRequest) {
   }
 
   const n = normalise(body.input ?? "");
-  if (!n || !n.handle) return NextResponse.json({ error: "Paste an Instagram handle, profile URL, Pinterest board URL, or r/subreddit." }, { status: 400 });
-  // For a subreddit, post_limit is the most new posts per run (it is visited every 6 hours).
-  const limit = n.platform === "reddit" ? 25 : Math.min(Math.max(Number(body.post_limit) || 150, 10), 500);
+  if (!n || !n.handle) return NextResponse.json({ error: "Paste an Instagram handle or URL, a Pinterest board URL, #hashtag (Bluesky), or pexels: search." }, { status: 400 });
+  // For API sources, post_limit is the most new posts per run (they are visited every 6 hours).
+  const limit = ["reddit", "pexels", "bluesky"].includes(n.platform) ? 20 : Math.min(Math.max(Number(body.post_limit) || 150, 10), 500);
   const { data: inf, error } = await sb
     .from("influencers")
     .upsert({ platform: n.platform, handle: n.handle, post_limit: limit, status: "queued", last_error: null, ...(gender ? { gender } : {}) }, { onConflict: "platform,handle" })

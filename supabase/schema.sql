@@ -11,7 +11,7 @@ $$;
 
 create table public.influencers (
   id uuid primary key default gen_random_uuid(),
-  platform text not null check (platform in ('instagram','pinterest','reddit')),
+  platform text not null check (platform in ('instagram','pinterest','reddit','pexels','bluesky')),
   handle text not null,
   display_name text, avatar_path text,
   gender text check (gender in ('men','women')),  -- drives the Men / Women filter
@@ -159,3 +159,7 @@ $$;
 --   alter table public.influencers drop constraint influencers_platform_check;
 --   alter table public.influencers add constraint influencers_platform_check
 --     check (platform in ('instagram','pinterest','reddit'));
+-- Migration "pexels_bluesky_sources":
+--   alter table public.influencers drop constraint influencers_platform_check;
+--   alter table public.influencers add constraint influencers_platform_check
+--     check (platform in ('instagram','pinterest','reddit','pexels','bluesky'));
