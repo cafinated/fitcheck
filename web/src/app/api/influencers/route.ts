@@ -15,6 +15,7 @@ function normalise(input: string): { platform: "instagram" | "pinterest" | "redd
       const u = new URL(s);
       const parts = u.pathname.split("/").filter(Boolean);
       if (u.hostname.includes("pinterest")) return { platform: "pinterest", handle: parts.slice(0, 2).join("/") };
+      if (u.hostname === "bsky.app") return parts[0] === "profile" && parts[1] ? { platform: "bluesky", handle: parts[1].toLowerCase() } : null;
       if (u.hostname.includes("reddit")) return parts[0] === "r" && parts[1] ? { platform: "reddit", handle: parts[1].toLowerCase() } : null;
       if (u.hostname.includes("instagram")) return parts[0] ? { platform: "instagram", handle: parts[0].toLowerCase() } : null;
       return null;

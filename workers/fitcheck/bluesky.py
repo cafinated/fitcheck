@@ -42,7 +42,7 @@ class Client:
         self.base = PDS
 
     def check(self) -> None:
-        self.get("app.bsky.feed.searchPosts", q="#menswear", limit=1)
+        self.get("app.bsky.actor.getProfile", actor="bsky.app")
 
     def get(self, method: str, **params) -> dict:
         for attempt in range(4):
@@ -90,20 +90,55 @@ def skip_reason(post: dict, min_likes: int) -> str | None:
     return None
 
 
-def iter_posts(api: Client, handle: str, limit: int, known: set[str], cfg: dict):
-    # A one-word handle is a hashtag ("menswear" -> "#menswear"); anything with a space is a plain search.
-    query = handle if " " in handle or handle.startswith("#") else f"#{handle}"
-    min_likes = int((cfg.get("min_likes_by_query") or {}).get(query, cfg.get("min_likes", 5)))
-    yielded, cursor, looked = 0, None, 0
-    skipped: dict[str, int] = {}
-    while yielded < limit and looked < max(limit * 10, 300):
+def _search_pages(api: Client, query: str, cfg: dict):
+    cursor = None
+    while True:
         params = {"q": query, "sort": cfg.get("sort", "top"), "limit": 100}
         if cfg.get("since_days"):
             params["since"] = datetime.utcfromtimestamp(time.time() - 86400 * int(cfg["since_days"])).strftime("%Y-%m-%dT%H:%M:%SZ")
         if cursor:
             params["cursor"] = cursor
         data = api.get("app.bsky.feed.searchPosts", **params)
-        posts = data.get("posts") or []
+        yield data.get("posts") or []
+        cursor = data.get("cursor")
+        if not cursor or not data.get("posts"):
+            return
+
+
+def _author_pages(api: Client, actor: str):
+    """An account's own photo posts. Works without a login."""
+    cursor = None
+    while True:
+        params = {"actor": actor, "filter": "posts_with_media", "limit": 100}
+        if cursor:
+            params["cursor"] = cursor
+        data = api.get("app.bsky.feed.getAuthorFeed", **params)
+        feed = data.get("feed") or []
+        # Skip reposts of other people's posts: keep only the account's own.
+        yield [f["post"] for f in feed if not f.get("reason")]
+        cursor = data.get("cursor")
+        if not cursor or not feed:
+            return
+
+
+def is_account(handle: str) -> bool:
+    return "." in handle and " " not in handle and not handle.startswith("#")
+
+
+def iter_posts(api: Client, handle: str, limit: int, known: set[str], cfg: dict):
+    """handle: an account ("someone.bsky.social": its photo posts, no login needed), a hashtag without the #
+    ("menswear"), or a search with spaces. Hashtags and searches need BSKY_HANDLE / BSKY_APP_PASSWORD."""
+    account = is_account(handle)
+    query = handle if " " in handle or handle.startswith("#") else f"#{handle}"
+    pages = _author_pages(api, handle) if account else _search_pages(api, query, cfg)
+    if account:
+        cfg = {**cfg, "min_likes": cfg.get("min_likes_accounts", 0)}
+    min_likes = int((cfg.get("min_likes_by_query") or {}).get(query, cfg.get("min_likes", 5)))
+    yielded, looked = 0, 0
+    skipped: dict[str, int] = {}
+    for posts in pages:
+        if yielded >= limit or looked >= max(limit * 10, 300):
+            break
         looked += len(posts)
         for p in posts:
             if yielded >= limit:
@@ -144,8 +179,5 @@ def iter_posts(api: Client, handle: str, limit: int, known: set[str], cfg: dict)
                 caption=" · ".join(filter(None, [text, " ".join(a for _, a in urls if a), f"@{handle} on Bluesky"])),
                 hashtags=tags, posted_at=posted, like_count=p.get("likeCount"), is_video=False, media=media,
             )
-        cursor = data.get("cursor")
-        if not cursor or not posts:
-            break
     if skipped:
         log.info("  %s skipped: %s", query, ", ".join(f"{k} {v}" for k, v in sorted(skipped.items())))
